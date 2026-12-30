@@ -2,6 +2,7 @@
 import { clamp } from './matek.js';
 import { $, uj } from './elem.js';
 import { Feliratok } from './feliratok.js';
+import { kepCim } from './api.js';
 
 export class Varos {
   // koppintas(x, y): térképpont. kattintas(h): egy helyre kattintottak. rajzolas(): elmozdult a kép.
@@ -25,7 +26,7 @@ export class Varos {
     const a = this.varosok[id]; if (!a) return; this.adat = a; this.id = id;
     $('varos-cim').textContent = a.nev; $('varos').hidden = false; document.body.classList.add('varosban'); $('varos-be').focus();
     Object.assign(this.l.style, { width: a.szelesseg + 'px', height: a.magassag + 'px' });
-    this.l.replaceChildren(uj('img', '', { src: a.kep, alt: a.nev + ' térképe', draggable: false }));
+    const kep = uj('img', '', { alt: a.nev + ' térképe', draggable: false }); this.l.replaceChildren(kep); kepCim(a.kep).then(c => kep.src = c, () => kep.alt = 'A várostérkép nem töltődött be.');
     for (const f of $('varos-feliratok').querySelectorAll('.f')) f.remove();
     this.feliratok = new Feliratok($('varos-feliratok'), a.helyek, this.kattintas, true); this.feliratok.dm = dm;
     this.igazit(); document.fonts?.ready.then(() => { for (const h of a.helyek) h.sz = 0; if (this.adat) this.rajzol(); });

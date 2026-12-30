@@ -22,12 +22,15 @@
 </section>
 
 <div id="panel" hidden>
-  <label class="kapcsolo"><input id="dm" type="checkbox"><span>DM mód: nincs köd, minden jegyzet látszik</span></label>
+  <label class="kapcsolo" id="dm-sor" hidden><input id="dm" type="checkbox"><span>DM mód (kikapcsolva a játékosok nézete látszik)</span></label>
+  <p class="hiba" id="dm-hiba" role="alert"></p>
   <label>Domborzat<input id="dombor" type="range" min="0" max="2" step=".05" value="1"></label>
   <label>Köd<input id="kod" type="range" min="0" max="1.6" step=".05" value="1"></label>
   <p><span id="fps">–</span> képkocka másodpercenként</p>
   <p>Megérintett pont: <span id="koord">koppints a térképre</span></p>
   <p>Húzás: mozgatás. Jobb gomb vagy két ujj: forgatás, döntés. Görgő vagy csippentés: nagyítás.</p>
+  <details id="torolt-tuk" hidden></details>
+  <p class="ki">Belépve: <b id="ki"></b> <button id="jelszocsere" class="kis">Jelszócsere</button> <button id="kilep" class="kis">Kilépés</button></p>
 </div>
 <nav id="sav">
   <button id="tu" aria-pressed="false">Gombostű</button><button id="balra" aria-label="Forgatás balra">⟲</button><button id="jobbra" aria-label="Forgatás jobbra">⟳</button>
@@ -50,6 +53,16 @@
 
 <button id="dm-jel" hidden>DM mód · kilépés</button>
 <div id="tipp" hidden role="status">Koppints oda, ahová a gombostűt szúrnád.</div>
+
+<section id="belepo" hidden>
+  <form id="belepo-urlap" class="urlap">
+    <h2>Morticollis</h2>
+    <label>Karakter neve<input id="nev" name="username" autocomplete="username" autocapitalize="words" spellcheck="false" required></label>
+    <label>Jelszó<input id="jelszo" name="password" type="password" autocomplete="current-password" required></label>
+    <p class="hiba" id="belepo-hiba" role="alert" hidden></p>
+    <button class="fo">Belépés</button>
+  </form>
+</section>
 
 <div id="uzenet">A térkép betöltése…</div>
 <script type="module" src="js/main.js"></script>

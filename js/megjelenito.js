@@ -1,11 +1,12 @@
 // A 3D-s kép kirajzolása WebGL-lel. Sorrend: talaj, ködrétegek, felálló elemek.
 import { clamp, egyseg } from './matek.js';
 import { arnyalok } from './arnyalok.js';
+import { api } from './api.js';
 
 export const S = 100;                 // 100 térképpont = 1 egység a térben
 const DOMB = .62, RETEG = 7;          // a dombok magassága, a ködrétegek száma
 
-const kepet = async ut => createImageBitmap(await (await fetch(ut)).blob(), { premultiplyAlpha: 'none' });
+const kepet = async ut => createImageBitmap(await api.fajl(ut), { premultiplyAlpha: 'none' });
 
 // Csempézhető felhőzaj: több, egyre finomabb véletlenrács összege
 function zajkep() {

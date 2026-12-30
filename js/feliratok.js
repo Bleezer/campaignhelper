@@ -15,7 +15,8 @@ export class Feliratok {
     }
   }
 
-  frissit(h) { h.gomb.className = ['f', h.allapot || '', h.nagy && 'nagy', h.terulet && 'terulet', h.pottyos && 'potty', this.nyitott === h && 'nyitott'].filter(Boolean).join(' '); }
+  frissit(h) { h.gomb.className = ['f', h.allapot || '', h.nagy && 'nagy', h.terulet && 'terulet', h.pottyos && 'potty', h.vanJegyzet && 'jegyzetes', this.nyitott === h && 'nyitott'].filter(Boolean).join(' '); }
+  jelol(van) { for (const h of this.helyek) { h.vanJegyzet = van(h); this.frissit(h); } }
   kijelol(h) { const r = this.nyitott; this.nyitott = h; if (r) this.frissit(r); if (h) this.frissit(h); }
 
   // A pont(h) megmondja, hol van a hely a képernyőn. Ha két név fedné egymást, a kevésbé fontos eltűnik.
@@ -23,11 +24,9 @@ export class Feliratok {
     const rang = h => (h === this.nyitott ? 16 : 0) + ({ jartunk: 8, hallottunk: 4 }[h.allapot] || 0) + (h.nagy ? 2 : 0) + (h.terulet ? 0 : 1), foglalt = [];
     this.sor = [...this.helyek].sort((a, b) => rang(b) - rang(a));
     // a pöttyöket se takarja el egy másik hely neve
-    const pottyok = this.sor.filter(h => h.pottyos && (this.dm || !h.titkos)).map(h => [h, ...pont(h)]);
+    const pottyok = this.sor.filter(h => h.pottyos).map(h => [h, ...pont(h)]);
     for (const h of this.sor) {
       const s = h.gomb.style;
-      if (h.titkos && !this.dm) { s.visibility = 'hidden'; continue; }      // titkos hely csak DM módban látszik
-      s.visibility = '';
       const [x, y, w] = pont(h), fel = (h.sz ||= h.gomb.lastChild.offsetWidth) / 2;
       const szabad = ny => !foglalt.some(f => Math.abs(f[0] - x) < f[2] + fel + 6 && Math.abs(f[1] - ny) < 22)
         && !pottyok.some(p => p[0] !== h && Math.abs(p[1] - x) < fel + 14 && Math.abs(p[2] - ny) < 24);

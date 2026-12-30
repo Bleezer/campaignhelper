@@ -9,40 +9,28 @@ A `index.html` dupla kattintással **nem** indul el: a böngésző fájlból nem
 - **VS Code:** telepítsd a *Live Server* bővítményt, nyisd meg a mappát, majd jobb alul **Go Live**.
 - **Python:** a mappában `python -m http.server 8000`, majd a böngészőben `http://localhost:8000`.
 
-## Hely felvétele vagy módosítása
+## Honnan jönnek az adatok?
 
-Minden hely az `adatok/helyek.json` fájlban van:
+Az oldal belépés után mindent a Supabase-ből tölt be: a szövegeket az adatbázisból, a képeket a privát tárolóból.
+Az `adatok/` és a `kepek/` mappa csak a feltöltéshez kell. A cím és a nyilvános kulcs a `js/beallitas.js` fájlban van.
 
-```json
-{"id":"domb", "nev":"Domb", "x":1006, "y":622, "magas":0.85, "allapot":"ismeretlen", "sugar":130,
- "leiras":"", "npck":[{"nev":"", "leiras":""}]}
-```
+**Feltöltés:** indítsd el a helyi kiszolgálót, nyisd meg az `eszkozok/feltoltes.html` oldalt, és lépj be DM joggal. A képeket frissíti, az új sorokat felveszi, a már fent lévő szövegeket nem írja felül. Azokat az oldalon szerkeszti a DM.
 
-| Mező | Jelentése |
-|---|---|
-| `x`, `y` | hely a térképen. Az oldalon a **Beállítás** panel kiírja az utoljára megérintett pontot |
-| `magas` | milyen magasan lebegjen a felirat |
-| `nagy` | `true` esetén nagyobb betűs |
-| `allapot` | `jartunk` (tiszta), `hallottunk` (félig ködös), `ismeretlen` (ködös) |
-| `sugar` | mekkora körben oszlik el a köd |
-| `leiras`, `npck`, `kep` | ami a kártyán megjelenik. A `kep` egy kép útvonala, például `kepek/domb.jpg` |
-| `dm` | mesélői jegyzet, csak DM módban látszik. NPC-nél is használható |
-| `titkos` | `true` esetén a hely (vagy az NPC) csak DM módban jelenik meg |
-| `alcim` | rövid sor a név alatt, például a hely régi neve |
-| `link` | gomb a kártyán: `{"nev":"Belépés a házba", "url":"https://..."}` |
-| `terkep` | ha van saját térképe, annak a neve a `varosok` részből |
+Az adatbázis felépítése és a jogosultságok az `adatbazis/` mappában vannak, SQL-ben.
 
-Az `utak` azokat a vonalakat írja le, amelyek mentén szintén eloszlott a köd. A `varosok` alatt a várostérképek vannak, ugyanilyen `helyek` listával. Ott a `terulet: true` negyedet vagy tájat jelöl: pötty nélküli, dőlt felirat.
+## Jegyzetek és gombostűk
 
-## DM mód és gombostűk
+| Fajta | Ki látja | Ki szerkeszti |
+|---|---|---|
+| Közös (kék) | mindenki | mindenki |
+| Saját (sárga) | a szerző és a DM | a szerző |
+| DM (piros) | a DM, a DM-jelszóval | a DM |
 
-A **DM mód** a Beállításban kapcsolható. Egyelőre csak nézet: aki megnyitja az `adatok/helyek.json` fájlt, látja a `dm` és `titkos` részeket is. **Belépés nélkül ne írj bele valódi titkot.**
+A piros jegyzetek a böngészőben, AES-GCM titkosítással készülnek el, az adatbázisba csak a titkosított szöveg kerül. A kulcsot a DM belépési jelszava nyitja, külön jelszó nincs. **Ha a DM elfelejti a jelszavát, vagy más állítja vissza neki, a korábbi piros jegyzetek nem olvashatók többé.** A jelszót ezért az oldalon, a ☰ menüben érdemes cserélni. Törléskor semmi nem vész el végleg, a korábbi változatok a `naplo` táblában maradnak.
 
-A **gombostűk** háromfélék: privát (kék), közös (piros) és titkos DM (sárga, csak DM módban látszik és hozható létre). Most a böngészőben tárolódnak, ezért csak azon az eszközön látszanak, ahol leszúrtad őket. A tárolás egyetlen fájlban van (`js/tarolo.js`), ezt cseréljük majd közös adatbázisra.
+## Ki mit szerkeszthet?
 
-## Krónika
-
-Az `adatok/kronika.json` tartalmazza a leírásokat, az újságokat és a hírnevet (`cikkek`), valamint azokat a személyeket, akik egyik helyhez sem tartoznak (`szemelyek`). A helyekhez írt NPC-k és a `ceh: true` jelölésű helyek maguktól bekerülnek. A szövegben a sor eleji `# ` alcímet jelent.
+A leírásokat és képeket a DM írja, kivéve a `jatekos` jelölésű helyeket (most a Le Dernier Bal és a Dragolov Kúria): azokat az egész csapat. A jelölést a DM a szerkesztőben állítja. Az új képek a tároló `feltoltes/` mappájába kerülnek, lekicsinyítve.
 
 ## Mi hol van?
 
@@ -50,15 +38,13 @@ Ebben a sorrendben érdemes olvasni:
 
 1. `index.html`: az oldal váza
 2. `js/main.js`: innen indul minden, összeköti a többit
-3. `js/elem.js`, `js/kartya.js`, `js/feliratok.js`: kártyák és feliratok, sima DOM-kezelés
-   A `js/szoveg.js` és a `js/kronika.js` a hosszabb szövegek és a Krónika.
-4. `js/tarolo.js`, `js/gombostuk.js`: gombostűk és a tárolásuk
-5. `js/varos.js`: a nagyítható várostérkép
-6. `js/kodterkep.js`: hol van köd (egy kis fekete-fehér kép)
-7. `js/kamera.js`: mozgatás, forgatás, nagyítás
-8. `js/megjelenito.js`: a 3D-s rajzolás WebGL-lel
-9. `js/arnyalok.js`: a videokártyán futó kis programok (GLSL)
-10. `js/matek.js`: vektorok és mátrixok
+3. `js/elem.js`, `js/szoveg.js`, `js/kartya.js`, `js/feliratok.js`: kártyák és feliratok, sima DOM-kezelés
+4. `js/api.js`, `js/belepo.js`, `js/adat.js`: kapcsolat a Supabase-zel, könyvtár nélkül, `fetch` hívásokkal
+5. `js/jegyzetek.js`, `js/szerkeszto.js`, `js/kepfeltoltes.js`: jegyzetek, gombostűk, a leírások szerkesztése. Az ütközésvédelem (optimistic locking) az `api.modosit` hívásban van
+6. `js/titok.js`, `js/jelszo.js`: a DM-jegyzetek titkosítása, jelszócsere
+7. `js/kronika.js`, `js/varos.js`: a Krónika és a várostérkép
+8. `js/kodterkep.js`, `js/kamera.js`: a köd helye és a mozgatás
+9. `js/megjelenito.js`, `js/arnyalok.js`, `js/matek.js`: a 3D-s rajzolás WebGL-lel
 
 A `stilus.css` a kinézet. Az `eszkozok/terkep_vago.py` a rajzolt térképből készíti el a `kepek/` mappa képeit. Csak akkor kell, ha a térkép változik.
 

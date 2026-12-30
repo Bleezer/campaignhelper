@@ -1,12 +1,14 @@
 // A kártya: ugyanazt használja a domaintérkép, a várostérkép és a gombostűk űrlapja.
 import { $, uj } from './elem.js';
-import { bekezdesek, nagyithato } from './szoveg.js';
+import { bekezdesek, galeria, nagyithato } from './szoveg.js';
+import { szerkesztoGomb } from './szerkeszto.js';
 const ALLAPOT = { jartunk: 'Jártunk itt', hallottunk: 'Hallottunk róla', ismeretlen: 'Ismeretlen vidék' };
 
 export class Kartya {
   constructor() {
     this.dm = false; $('kartya-be').onclick = () => this.bezar();
-    addEventListener('keydown', e => { if (e.key === 'Escape' && !$('kartya').hidden) { this.bezar(); e.stopImmediatePropagation(); } });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !$('kartya').hidden && !this.irnak) {     // félbehagyott űrlapot az Esc nem dob el
+      this.bezar(); e.stopImmediatePropagation(); } });
   }
 
   // tartalom: HTML-elemek listája. zaraskor: lefut, amikor a kártya bezárul.
@@ -17,20 +19,23 @@ export class Kartya {
   }
   bezar() { const z = this.zaraskor; this.zaraskor = null; this.ujra = this.nyitottHely = null; $('kartya').hidden = true; z?.(); }
 
-  // Egy hely adatlapja
+  get irnak() { return !$('kartya').hidden && !!$('kartya').querySelector('form'); }
+  // Újrarajzolja a nyitott lapot a friss adatokból, a görgetés helyét megtartva
+  frissit() { if (!this.ujra) return; const f = this.ujra, y = $('kartya').scrollTop; this.zaraskor = null; f(); $('kartya').scrollTop = y; }
+
+  // Egy hely adatlapja. A jegyzetek és a valtozott mezőt a main.js állítja be.
   hely(h, { zaraskor, gombok = [] } = {}) {
+    const szerk = (t, s) => (this.dm || s.jatekos) && szerkesztoGomb(t, s, () => this.valtozott(), this.dm), ures = () => uj('p', 'Még nincs leírás.', { className: 'ures' });
     const ki = [h.alcim && uj('p', h.alcim, { className: 'ures' }), h.allapot && uj('p', ALLAPOT[h.allapot], { className: 'allapot' })];
-    if (h.kep) ki.push(nagyithato(h.kep, h.nev));
-    ki.push(...(h.leiras ? bekezdesek(h.leiras) : [uj('p', 'Még nincs leírás.', { className: 'ures' })]));
-    const npck = (h.npck || []).filter(n => this.dm || !n.titkos);
-    if (npck.length) ki.push(uj('h3', 'NPC-k'), ...npck.map(n => {
-      const d = uj('div', '', { className: 'npc' }); if (n.kep) d.append(nagyithato(n.kep, n.nev));
-      d.append(uj('b', n.nev), ...bekezdesek(n.leiras)); if (this.dm && n.dm) d.append(uj('span', n.dm, { className: 'mesel' })); return d;
-    }));
-    if (this.dm) ki.push(uj('h3', 'Mesélői jegyzet'), uj('p', h.dm || 'Nincs mesélői jegyzet.', { className: h.dm ? 'mesel' : 'ures' }));
+    if (h.kep) ki.push(nagyithato(h.kep, h.nev), galeria(h));
+    ki.push(...(h.leiras ? bekezdesek(h.leiras) : [ures()]), szerk('hely', h));
     if (/^https:\/\//.test(h.link?.url)) ki.push(uj('a', h.link.nev || 'Megnyitás', { href: h.link.url, target: '_blank', rel: 'noopener', className: 'fo' }));
+    ki.push(this.jegyzetek.doboz({ hely_id: h.id }));
+    if (h.npck.length) ki.push(uj('h3', 'NPC-k'), ...h.npck.map(n => {
+      const d = uj('div', '', { className: 'npc' }); if (n.kep) d.append(nagyithato(n.kep, n.nev), galeria(n));
+      d.append(uj('b', n.nev), ...bekezdesek(n.leiras)); const s = szerk('npc', n); if (s) d.append(s); d.append(this.jegyzetek.doboz({ npc_id: n.id })); return d;
+    }));
     this.mutat(h.nev, [...gombok, ...ki], zaraskor);
-    this.nyitottHely = h;
-    this.ujra = () => this.hely(h, { zaraskor, gombok });       // DM mód váltásakor újrarajzoljuk
+    this.nyitottHely = h; this.ujra = () => this.hely(h, { zaraskor, gombok });
   }
 }
