@@ -6,6 +6,7 @@ import { Feliratok } from './feliratok.js';
 import { Varos } from './varos.js';
 import { Kartya } from './kartya.js';
 import { Jegyzetek } from './jegyzetek.js';
+import { Irasok } from './irasok.js';
 import { Kronika } from './kronika.js';
 import { $, uj } from './elem.js';
 import { api } from './api.js';
@@ -36,6 +37,8 @@ async function indul() {
 
   // A részek összekötése
   const kartya = new Kartya(), tuk = kartya.jegyzetek = new Jegyzetek(kartya, adatok.profilok, () => valtozott());
+  const mindenHely = [...helyek.map(h => [h, null]), ...Object.entries(varosok).flatMap(([id, v]) => v.helyek.map(h => [h, id]))];
+  const irasok = kartya.irasok = tuk.irasok = new Irasok(adatok, mindenHely, tuk, () => valtozott()), jelol = f => f.jelol(h => tuk.vanItt(h), h => irasok.vanItt(h));
   const nyit = h => {                                         // egy hely a domaintérképen
     const gombok = [];
     if (h.terkep) gombok.push(uj('button', 'Várostérkép megnyitása', { className: 'fo', onclick: () => { kartya.bezar(); varosNyit(h.terkep); } }));
@@ -43,7 +46,7 @@ async function indul() {
     feliratok.kijelol(h); kamera.odarepul(tx(h.x), tz(h.y));
   };
   const feliratok = new Feliratok($('feliratok'), helyek, nyit);
-  const varosNyit = id => { varos.nyit(id, dm); varos.feliratok.jelol(h => tuk.vanItt(h)); varos.rajzol(); };
+  const varosNyit = id => { varos.nyit(id, dm); jelol(varos.feliratok); varos.rajzol(); };
   const varosHely = h => { kartya.hely(h, { zaraskor: () => { varos.feliratok.kijelol(null); if (varos.adat) varos.rajzol(); } }); varos.feliratok.kijelol(h); varos.rajzol(); };
   const varos = new Varos(varosok, {
     koppintas: (x, y) => { kiir(x, y); tuk.koppintas(varos.id, x, y); },
@@ -56,17 +59,21 @@ async function indul() {
     const x = p[0] * S + W / 2, y = p[1] * S + H / 2; if (x < 0 || y < 0 || x > W || y > H) return;
     kiir(x, y); tuk.koppintas('domain', x, y);
   };
-  const kronika = new Kronika(adatok, tuk, (h, v) => { kartya.bezar(); if (v) { varosNyit(v); varos.kozep(h); varosHely(h); } else { if (varos.adat) varos.bezar(); nyit(h); } }, () => valtozott());
+  const kronika = new Kronika({ ...adatok, helyek: mindenHely }, irasok, tuk, (h, v) => ugrik(h, v, v ? varosHely : nyit), () => valtozott());
+  // Egy ponthoz visz a megfelelő térképen, és kinyitja a kártyáját
+  const ugrik = (p, v, mutat) => { kartya.bezar(); if (v) { varosNyit(v); varos.kozep(p); } else { if (varos.adat) varos.bezar(); kamera.odarepul(tx(p.x), tz(p.y)); } mutat(p); };
+  irasok.ugras = ({ hely, varos: v, tu }) => { if (!kronika.bezar()) return; tu ? ugrik(tu, tu.terkep_id === 'domain' ? null : tu.terkep_id, j => tuk.mutat(j)) : ugrik(hely, v, v ? varosHely : nyit); };
+  addEventListener('beforeunload', e => { if (document.querySelector('#kronika-lap form')?.piszkos) e.preventDefault(); });
   // Bármi változott: a térkép jelölései, a nyitott kártya és a Krónika is frissül
   const valtozott = kartya.valtozott = () => {
-    tuk.frissit(); feliratok.jelol(h => tuk.vanItt(h));
-    if (varos.adat) { varos.feliratok.jelol(h => tuk.vanItt(h)); varos.rajzol(); }
+    tuk.frissit(); jelol(feliratok);
+    if (varos.adat) { jelol(varos.feliratok); varos.rajzol(); }
     if (!kartya.irnak) kartya.frissit(); if (!kronika.irnak) kronika.frissit();
   };
   if (en.dm) await titok.indit(en.nev, jelszo).catch(e => console.warn('DM-kulcs:', e.message));
-  await tuk.betolt(); valtozott();
+  await Promise.all([tuk.betolt(), irasok.betolt()]); valtozott();
   // Percenként kétszer, és amikor visszatérünk a lapra, megnézzük, írt-e valaki valamit
-  const szinkron = async () => { if (document.hidden || szinkron.fut) return; szinkron.fut = true; try { const [a, b] = await Promise.all([tuk.betolt(), adatok.frissit()]); if (a || b) valtozott(); } catch (e) { console.warn('Szinkron:', e.message); } szinkron.fut = false; };
+  const szinkron = async () => { if (document.hidden || szinkron.fut) return; szinkron.fut = true; try { if ((await Promise.all([tuk.betolt(), irasok.betolt(), adatok.frissit()])).some(Boolean)) valtozott(); } catch (e) { console.warn('Szinkron:', e.message); } szinkron.fut = false; };
   setInterval(szinkron, 30000); addEventListener('focus', szinkron);
   document.fonts?.ready.then(() => { for (const h of helyek) h.sz = 0; });   // a betűtípus megérkezése után újramérjük a neveket
 

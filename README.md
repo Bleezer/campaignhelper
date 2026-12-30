@@ -28,6 +28,16 @@ Az adatbázis felépítése és a jogosultságok az `adatbazis/` mappában vanna
 
 A piros jegyzetek a böngészőben, AES-GCM titkosítással készülnek el, az adatbázisba csak a titkosított szöveg kerül. A kulcsot a DM belépési jelszava nyitja, külön jelszó nincs. **Ha a DM elfelejti a jelszavát, vagy más állítja vissza neki, a korábbi piros jegyzetek nem olvashatók többé.** A jelszót ezért az oldalon, a ☰ menüben érdemes cserélni. Törléskor semmi nem vész el végleg, a korábbi változatok a `naplo` táblában maradnak.
 
+## Írások és képek
+
+A Krónika első része a játékosok írásaié és rajzaié, időrendben. Egy darab tartozhat helyhez, NPC-hez vagy gombostűhöz: ott a kártyán is megjelenik, a térképen pedig egy kis toll jelzi.
+
+- **Piszkozat:** csak a szerző látja, a DM sem. Ugyanez igaz a piszkozat képeire és korábbi változataira. (Aki a Supabase vezérlőpultját kezeli, ott minden sort lát.)
+- **Közzétett:** az egész csapat olvassa, csak a szerző szerkeszti.
+- **Más nevében** csak DM-jogú felhasználó tölthet fel, és csak közzétett darabot. Azt utána a szerző és a feltöltő is javíthatja.
+
+A szabályokat az `adatbazis/003_irasok.sql` írja le.
+
 ## Ki mit szerkeszthet?
 
 A leírásokat és képeket a DM írja, kivéve a `jatekos` jelölésű helyeket (most a Le Dernier Bal és a Dragolov Kúria): azokat az egész csapat. A jelölést a DM a szerkesztőben állítja. Az új képek a tároló `feltoltes/` mappájába kerülnek, lekicsinyítve.
@@ -42,6 +52,7 @@ Ebben a sorrendben érdemes olvasni:
 4. `js/api.js`, `js/belepo.js`, `js/adat.js`: kapcsolat a Supabase-zel, könyvtár nélkül, `fetch` hívásokkal
 5. `js/jegyzetek.js`, `js/szerkeszto.js`, `js/kepfeltoltes.js`: jegyzetek, gombostűk, a leírások szerkesztése. Az ütközésvédelem (optimistic locking) az `api.modosit` hívásban van
 6. `js/titok.js`, `js/jelszo.js`: a DM-jegyzetek titkosítása, jelszócsere
+7. `js/irasok.js`, `js/beillesztes.js`: a játékosok írásai, és a dőlt betűk megtartása beillesztéskor
 7. `js/kronika.js`, `js/varos.js`: a Krónika és a várostérkép
 8. `js/kodterkep.js`, `js/kamera.js`: a köd helye és a mozgatás
 9. `js/megjelenito.js`, `js/arnyalok.js`, `js/matek.js`: a 3D-s rajzolás WebGL-lel

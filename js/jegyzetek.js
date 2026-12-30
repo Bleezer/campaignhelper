@@ -44,6 +44,11 @@ export class Jegyzetek {
     const [friss] = await api.olvas('jegyzet', 'id=eq.' + j.id); if (friss) await this.#atvesz(friss); else this.lista.delete(j.id); return false;
   }
 
+  // Az írásokhoz: egy látható gombostű, a választhatók listája, és a sárga gombostű közössé tétele
+  tu(id) { const j = this.lista.get(id); return j && j.terkep_id && !j.torolve && this.#latszik(j) ? j : null; }
+  valaszthatoTuk() { return [...this.lista.values()].filter(j => j.terkep_id && !j.torolve && (j.fajta === 'kozos' || (j.fajta === 'sajat' && j.szerzo === api.id))); }
+  kozosse(j) { return this.#modosit(j, { fajta: 'kozos' }); }
+
   // ---------- Kártyára kerülő részek ----------
   // Egy helyhez vagy NPC-hez tartozó jegyzetek, alul a hozzáadás gombbal. cel: { hely_id } vagy { npc_id }
   doboz(cel) {
@@ -123,7 +128,7 @@ export class Jegyzetek {
     this.kartya.mutat('Új gombostű', [this.#urlap({ terkep_id, x: Math.round(x), y: Math.round(y) }, r => { this.valtozott(); r ? this.mutat(r) : this.kartya.bezar(); })]); return true;
   }
   mutat(j) {
-    this.kartya.mutat(j.cim || 'Gombostű', [this.#elem(j, true)]);
+    this.kartya.mutat(j.cim || 'Gombostű', [this.#elem(j, true), j.fajta !== 'dm' && this.irasok.doboz({ tu_id: j.id }, j.fajta === 'sajat' && j.szerzo !== api.id)]);
     this.kartya.ujra = () => { const m = this.lista.get(j.id); m && !m.torolve && this.#latszik(m) ? this.mutat(m) : this.kartya.bezar(); };
   }
 
@@ -133,7 +138,7 @@ export class Jegyzetek {
     for (const [id, t] of this.tuk) if (!idk.has(id)) { t.gomb.remove(); this.tuk.delete(id); }
     for (const j of kell) {
       let t = this.tuk.get(j.id); if (!t) { t = { gomb: uj('button') }; $(j.terkep_id === 'domain' ? 'feliratok' : 'varos-feliratok').append(t.gomb); this.tuk.set(j.id, t); }
-      t.j = j; Object.assign(t.gomb, { className: 'tu ' + j.fajta, title: j.cim || '', onclick: () => this.mutat(j) }); t.gomb.setAttribute('aria-label', `Gombostű (${NEV[j.fajta]}): ${j.cim || ''}`);
+      t.j = j; Object.assign(t.gomb, { className: 'tu ' + j.fajta + (this.irasok.vanTu(j) ? ' irasos' : ''), title: j.cim || '', onclick: () => this.mutat(j) }); t.gomb.setAttribute('aria-label', `Gombostű (${NEV[j.fajta]}): ${j.cim || ''}`);
     }
     const torolt = [...this.lista.values()].filter(j => j.terkep_id && j.torolve && this.#latszik(j) && this.#irhato(j)), d = $('torolt-tuk'); d.hidden = !torolt.length;
     d.replaceChildren(uj('summary', `Törölt gombostűk (${torolt.length})`), ...torolt.map(j => this.#toroltElem(j)));

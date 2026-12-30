@@ -171,3 +171,22 @@ body.varosban #balra,body.varosban #jobbra{display:none}
 .urlap .kepvalaszto{display:inline-block;width:max-content;color:var(--tinta);cursor:pointer;line-height:26px}.kepvalaszto input{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;opacity:0}
 .kepvalaszto:focus-within{outline:2px solid var(--arany);outline-offset:2px}
 .kepmezo .meta{margin:6px 0 0;font-size:15px;color:var(--halk)}
+
+/* írások és képek */
+.irasok{margin-top:14px;display:grid;gap:8px;justify-items:start}.irasok h4{margin:0!important;font:700 19px/1.2 var(--cim);color:var(--arany)}.irasok .mellek{margin-top:0}
+.irassor{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 10px;margin-top:8px;border:1px solid var(--vonal);border-radius:6px;background:#141a18;text-align:left}.irasok .irassor{margin-top:0}
+.irassor:hover{border-color:var(--arany)}#kartya .irassor img,.irassor img{width:56px;height:56px;margin:0;flex:none;border-radius:4px;object-fit:cover;object-position:50% 0;background:#121716}
+.irasszoveg{flex:1}.irasszoveg b,.irasszoveg .meta{display:block;overflow-wrap:anywhere}.irasszoveg b{font-size:18px;line-height:1.25}.irasszoveg .meta,.iras .meta{font-size:15px;color:var(--halk)}
+.ujjel{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;background:var(--arany);color:#1d1a10;font:700 14px/20px Alegreya,Georgia,serif;vertical-align:2px}.ujjel.piszkozat{background:#37423f;color:var(--tinta)}
+.irasfej{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}.irasfej .fo{margin-top:0}
+.iras{max-width:66ch;margin:0 auto}.iras>p{margin:0 0 14px;font-size:20px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}.iras>.meta{margin-bottom:18px;font-size:16px}.iras>.ures{font-size:17px}
+.iras .elvalaszto{text-align:center;color:var(--arany);margin:24px 0}.iras .kepgomb{margin:0 0 20px}.iras .kepgomb img{width:auto;max-width:100%;max-height:80vh;margin:0 auto!important}
+.iras>.gombok{margin-top:20px;padding-top:6px;border-top:1px solid var(--vonal)}.iras summary{min-height:44px;padding-top:10px;cursor:pointer}.iras details p{white-space:pre-line}
+.lapozo{display:flex;justify-content:space-between;gap:20px}.lapozo .kis{text-align:left}.lapozo .kovetkezo{margin-left:auto;text-align:right}
+.urlap.iras textarea{min-height:240px;font-size:18px;line-height:1.5}.urlap.iras>.meta{margin:6px 0 0;font-size:15px;line-height:1.4}.urlap.iras>.gombok{gap:0 12px}
+/* toll a térképen ott, ahol olvasnivaló van */
+.f.irasos::before,.tu.irasos{--toll:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 2C12 3 6 8 5 16l-2 6 2-.6 1.6-4.2C14 17 20 12 21 2z' fill='%23ece6d4' stroke='%2310140f' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M6 17C9 12 13 8 17 6' fill='none' stroke='%2310140f' stroke-width='1.2'/%3E%3C/svg%3E")}
+.f.irasos::before{content:"";position:absolute;left:-9px;top:10px;width:19px;height:19px;background:var(--toll) center/contain no-repeat}
+#varos .potty.irasos::before{left:-3px;top:-3px;z-index:1}
+.tu.irasos{background:var(--toll) 28px 0/17px 17px no-repeat}
+#kronika-gomb.vanuj::after{content:"";position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:#6fb0f2;box-shadow:0 0 0 2px #10140f}

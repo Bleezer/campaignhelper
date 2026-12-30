@@ -15,8 +15,8 @@ export class Feliratok {
     }
   }
 
-  frissit(h) { h.gomb.className = ['f', h.allapot || '', h.nagy && 'nagy', h.terulet && 'terulet', h.pottyos && 'potty', h.vanJegyzet && 'jegyzetes', this.nyitott === h && 'nyitott'].filter(Boolean).join(' '); }
-  jelol(van) { for (const h of this.helyek) { h.vanJegyzet = van(h); this.frissit(h); } }
+  frissit(h) { h.gomb.className = ['f', h.allapot || '', h.nagy && 'nagy', h.terulet && 'terulet', h.pottyos && 'potty', h.vanJegyzet && 'jegyzetes', h.vanIras && 'irasos', this.nyitott === h && 'nyitott'].filter(Boolean).join(' '); }
+  jelol(jegyzet, iras) { for (const h of this.helyek) { h.vanJegyzet = jegyzet(h); h.vanIras = iras(h); this.frissit(h); } }
   kijelol(h) { const r = this.nyitott; this.nyitott = h; if (r) this.frissit(r); if (h) this.frissit(h); }
 
   // A pont(h) megmondja, hol van a hely a képernyőn. Ha két név fedné egymást, a kevésbé fontos eltűnik.

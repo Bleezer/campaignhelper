@@ -13,7 +13,7 @@ async function kicsinyit(fajl) {
 }
 
 // kezdo: a mostani képek útvonalai, az első a borító. Az ertek() a szerkesztett lista.
-export function kepMezo(kezdo) {
+export function kepMezo(kezdo, mappa = 'feltoltes') {
   let lista = [...kezdo], fut = 0;
   const d = uj('div', '', { className: 'kepmezo' }), sor = uj('div', '', { className: 'kepsor' }), l = uj('label', '+ Kép', { className: 'mellek kepvalaszto' }), be = uj('input', '', { type: 'file', accept: 'image/*', multiple: true }), allapot = uj('p', '', { className: 'meta' }); allapot.setAttribute('role', 'status');
   const rajzol = () => sor.replaceChildren(...lista.map((ut, i) => {
@@ -25,7 +25,7 @@ export function kepMezo(kezdo) {
     const fajlok = [...be.files]; be.value = ''; fut++; const hibak = [];
     for (const [i, f] of fajlok.entries()) {
       allapot.textContent = `Feltöltés: ${i + 1}/${fajlok.length}`;
-      try { if (lista.length > 30) throw Error('Egy helyhez legfeljebb 31 kép tartozhat.'); const b = await kicsinyit(f), ut = `feltoltes/${crypto.randomUUID()}.${b.type === 'image/webp' ? 'webp' : 'jpg'}`; await api.feltolt(ut, b, false); lista.push(ut); rajzol(); }
+      try { if (lista.length > 30) throw Error('Egyszerre legfeljebb 31 kép tartozhat ide.'); const b = await kicsinyit(f), ut = `${mappa}/${crypto.randomUUID()}.${b.type === 'image/webp' ? 'webp' : 'jpg'}`; await api.feltolt(ut, b, false); lista.push(ut); rajzol(); }
       catch (x) { hibak.push(x.message); }
     }
     fut--; allapot.textContent = hibak.join(' ') || 'A képek a Mentés gombbal kerülnek a helyükre.';

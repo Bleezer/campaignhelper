@@ -30,10 +30,10 @@ export class Kartya {
     if (h.kep) ki.push(nagyithato(h.kep, h.nev), galeria(h));
     ki.push(...(h.leiras ? bekezdesek(h.leiras) : [ures()]), szerk('hely', h));
     if (/^https:\/\//.test(h.link?.url)) ki.push(uj('a', h.link.nev || 'Megnyitás', { href: h.link.url, target: '_blank', rel: 'noopener', className: 'fo' }));
-    ki.push(this.jegyzetek.doboz({ hely_id: h.id }));
+    ki.push(this.irasok.doboz({ hely_id: h.id }), this.jegyzetek.doboz({ hely_id: h.id }));
     if (h.npck.length) ki.push(uj('h3', 'NPC-k'), ...h.npck.map(n => {
       const d = uj('div', '', { className: 'npc' }); if (n.kep) d.append(nagyithato(n.kep, n.nev), galeria(n));
-      d.append(uj('b', n.nev), ...bekezdesek(n.leiras)); const s = szerk('npc', n); if (s) d.append(s); d.append(this.jegyzetek.doboz({ npc_id: n.id })); return d;
+      d.append(uj('b', n.nev), ...bekezdesek(n.leiras)); const s = szerk('npc', n); if (s) d.append(s); const i = this.irasok.doboz({ npc_id: n.id }, true); if (i) d.append(i); d.append(this.jegyzetek.doboz({ npc_id: n.id })); return d;
     }));
     this.mutat(h.nev, [...gombok, ...ki], zaraskor);
     this.nyitottHely = h; this.ujra = () => this.hely(h, { zaraskor, gombok });

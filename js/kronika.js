@@ -1,20 +1,24 @@
-// Krónika: a világ leírásai, a személyek, a céhek, az újság és a hírnév egy helyen.
+// Krónika: a csapat írásai, a világ leírásai, a személyek, a céhek, az újság és a hírnév egy helyen.
 import { $, uj } from './elem.js';
 import { bekezdesek, galeria, nagyithato } from './szoveg.js';
 import { szerkesztoGomb } from './szerkeszto.js';
 
 export class Kronika {
   // ugras(hely, varosId): a térképre visz
-  constructor({ cikkek, szemelyek, helyek, varosok }, jegyzetek, ugras, valtozott) {
-    Object.assign(this, { cikkek, szemelyek, jegyzetek, ugras, valtozott, dm: false });
-    this.mind = [...helyek.map(h => [h, null]), ...Object.entries(varosok).flatMap(([id, v]) => v.helyek.map(h => [h, id]))]; this.#osszeallit();
-    $('kronika-gomb').onclick = () => this.nyit(); $('kronika-be').onclick = () => this.bezar(); $('kronika-vissza').onclick = () => this.#lista();
+  constructor({ cikkek, szemelyek, helyek }, irasok, jegyzetek, ugras, valtozott) {
+    Object.assign(this, { cikkek, szemelyek, irasok, jegyzetek, ugras, valtozott, dm: false });
+    this.mind = helyek; this.#osszeallit();   // [[hely, városId|null]]
+    irasok.nyit = l => { this.#lap(l); if (!$('kronika').open) $('kronika').showModal(); }; irasok.jelez = () => { this.#menu(); this.jelez(); };
+    $('kronika-gomb').onclick = () => this.nyit(); $('kronika-be').onclick = () => this.bezar(); $('kronika-vissza').onclick = () => this.#szabad() && this.#lista();
     $('kronika').addEventListener('close', () => $('kronika-gomb').focus());
     $('kronika').addEventListener('cancel', e => { if (this.irnak) e.preventDefault(); });   // félbehagyott űrlapot az Esc nem dob el
     $('kronika').addEventListener('keydown', e => e.stopPropagation());
   }
   get irnak() { return $('kronika').open && !!$('kronika-lap').querySelector('form'); }
-  frissit() { this.#osszeallit(); if (!$('kronika').open || !this.most) return; const c = $('kronika-lap'), y = c.scrollTop, o = $('kronika').classList.contains('olvas'); this.#lap(this.lapok.find(l => l.id === this.most.id)); c.scrollTop = y; $('kronika').classList.toggle('olvas', o); }
+  jelez() { $('kronika-gomb').classList.toggle('vanuj', this.irasok.vanUj()); }
+  // Félbehagyott írást elsőre nem enged eldobni
+  #szabad() { return $('kronika-lap').querySelector('form')?.elengedi?.() ?? true; }
+  frissit() { this.#osszeallit(); this.jelez(); if (!$('kronika').open || !this.most) return; const c = $('kronika-lap'), y = c.scrollTop, o = $('kronika').classList.contains('olvas'); this.#lap(this.most.rajzol ? this.most : this.lapok.find(l => l.id === this.most.id)); c.scrollTop = y; $('kronika').classList.toggle('olvas', o); }
 
   // A lapok a helyekből, az NPC-kből és a cikkekből állnak össze. A tabla és a sor mondja meg, mit szerkeszt a DM.
   #osszeallit() {
@@ -26,23 +30,24 @@ export class Kronika {
   }
 
   nyit(id) { this.#menu(); if (id) this.#lap(this.lapok.find(l => l.id === id)); else this.#lista(); if (!$('kronika').open) $('kronika').showModal(); }
-  bezar() { $('kronika').close(); }
+  bezar() { if (!this.#szabad()) return false; const f = $('kronika-lap').querySelector('form'); $('kronika').close(); if (f) { f.remove(); this.#lap(this.irasok.idorend()); } return true; }
 
   #lista() { $('kronika').classList.remove('olvas'); if (!this.most && innerWidth > 760) this.#lap(this.lapok[0]); }
 
   #menu() {
-    const m = $('kronika-menu'), csop = {}; m.replaceChildren();
+    const m = $('kronika-menu'), csop = {}, gomb = (l, nev = l.cim) => { const b = uj('button', nev, { onclick: () => this.#lap(l) }); if (l.id === this.most?.id) b.setAttribute('aria-current', 'true'); return b; };
+    m.replaceChildren(uj('h3', 'Írások és képek'), ...this.irasok.menu().map(l => gomb(l, l.felirat)));
     for (const l of this.lapok) (csop[l.csoport] ??= []).push(l);
     for (const nev of ['Vidék', 'Személyek', 'Céhek', 'Álarc Nélkül', 'Csapat', ...Object.keys(csop)]) {
       if (!csop[nev]) continue; m.append(uj('h3', nev));
-      for (const l of csop[nev]) { const b = uj('button', l.cim, { onclick: () => this.#lap(l) }); if (l.id === this.most?.id) b.setAttribute('aria-current', 'true'); m.append(b); }
+      m.append(...csop[nev].map(l => gomb(l)));
       delete csop[nev];
     }
   }
 
   #lap(l) {
-    if (!l) return; this.most = l; this.#menu(); $('kronika').classList.add('olvas');
-    const c = $('kronika-lap'); c.replaceChildren(uj('h2', l.cim)); c.scrollTop = 0;
+    if (!l || !this.#szabad()) return; this.most = l; this.#menu(); $('kronika').classList.add('olvas');
+    const c = $('kronika-lap'); c.scrollTop = 0; if (l.rajzol) { c.replaceChildren(); return l.rajzol(c); } c.replaceChildren(uj('h2', l.cim));
     const doboz = uj('div', '', { className: 'cikk' + (l.nagy ? ' ujsag' : l.csoport === 'Személyek' || l.csoport === 'Céhek' ? ' alak' : '') });
     if (l.kep) { const k = uj('div'); k.append(nagyithato(l.kep, l.cim), galeria(l)); doboz.append(k); }
     const sz = uj('div', '', { className: 'szoveg' }); sz.append(...bekezdesek(l.szoveg));
@@ -50,7 +55,7 @@ export class Kronika {
     if (l.npck?.length) { sz.append(uj('h4', 'Személyek')); for (const n of l.npck) sz.append(uj('button', n.nev, { className: 'mellek', onclick: () => this.#lap(this.lapok.find(x => x.id === n.id)) })); }
     if (l.tabla) sz.append(this.#tabla(l.tabla));
     if (l.tabla_ && (this.dm || l.sor_.jatekos)) sz.append(szerkesztoGomb(l.tabla_, l.sor_, () => this.valtozott(), this.dm));
-    if (l.cel) sz.append(this.jegyzetek.doboz(l.cel));
+    if (l.cel) sz.append(this.irasok.doboz(l.cel), this.jegyzetek.doboz(l.cel));
     if (l.hely) sz.append(uj('button', `Mutasd a térképen: ${l.hely.nev}`, { className: 'fo', onclick: () => { this.bezar(); this.ugras(l.hely, l.varos); } }));
     if (sz.childNodes.length) doboz.append(sz); c.append(doboz);
   }

@@ -52,7 +52,7 @@ export const api = {
   async kilep() { try { await keres('/auth/v1/logout?scope=local', { method: 'POST' }); } catch { /* úgyis kilépünk */ } tarba(null); },
 
   // Adatok. A feltetel PostgREST-lekérdezés, például "order=sor".
-  async olvas(tabla, feltetel = '') { return (await keres(`/rest/v1/${tabla}?select=*${feltetel && '&' + feltetel}`)).json(); },
+  async olvas(tabla, feltetel = '', oszlopok = '*') { return (await keres(`/rest/v1/${tabla}?select=${oszlopok}${feltetel && '&' + feltetel}`)).json(); },
   async uj(tabla, sor) { return (await (await keres(`/rest/v1/${tabla}`, { method: 'POST', headers: VISSZA, body: JSON.stringify(sor) })).json())[0]; },
   // Csak akkor ment, ha a sor még azon a verzión áll, amit láttunk. Ha közben más módosította: null.
   async modosit(tabla, { id, verzio }, valtozas) {
