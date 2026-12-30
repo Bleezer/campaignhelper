@@ -1,0 +1,5 @@
+# A térképek és a kampány adatai nem kerülnek a Gitbe.
+# A Git a törölt fájlokat is megőrzi az előzményekben, ezért ezt az elején kell beállítani.
+adatok/
+kepek/
+forras/

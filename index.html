@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Morticollis</title>
+<meta name="claude:search" content="Egy fantasy kampány interaktív térképe: a rajzolt vidék domború, forgatható 3D tájként jelenik meg felálló hegyekkel, erdőkkel és várakkal. A bejárt részek tiszták, az ismeretlent mozgó köd fedi. A helyekre kattintva kártya nyílik, a városnak saját térképe van. Saját vagy közös gombostűket lehet leszúrni, és van mesélői nézet.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya:ital@0;1&display=swap">
+<link rel="stylesheet" href="stilus.css">
+</head>
+<body>
+<canvas id="terkep" tabindex="0" aria-label="Domború térkép. Húzással vagy a nyilakkal mozgatható, jobb gombbal forgatható."></canvas>
+<div id="arny"></div>
+<h1>Morticollis</h1>
+<div id="feliratok"></div>
+<div id="sugo" hidden></div>
+
+<section id="kartya" hidden aria-live="polite">
+  <button class="x" id="kartya-be" aria-label="Bezárás">×</button>
+  <div id="kartya-tartalom"></div>
+</section>
+
+<div id="panel" hidden>
+  <label class="kapcsolo"><input id="dm" type="checkbox"><span>DM mód: nincs köd, minden jegyzet látszik</span></label>
+  <label>Domborzat<input id="dombor" type="range" min="0" max="2" step=".05" value="1"></label>
+  <label>Köd<input id="kod" type="range" min="0" max="1.6" step=".05" value="1"></label>
+  <p><span id="fps">–</span> képkocka másodpercenként</p>
+  <p>Megérintett pont: <span id="koord">koppints a térképre</span></p>
+  <p>Húzás: mozgatás. Jobb gomb vagy két ujj: forgatás, döntés. Görgő vagy csippentés: nagyítás.</p>
+</div>
+<nav id="sav">
+  <button id="tu" aria-pressed="false">Gombostű</button><button id="balra" aria-label="Forgatás balra">⟲</button><button id="jobbra" aria-label="Forgatás jobbra">⟳</button>
+  <button id="kozel" aria-label="Nagyítás">+</button><button id="tavol" aria-label="Kicsinyítés">−</button>
+  <button id="alap" aria-label="Alaphelyzet" title="Alaphelyzet">⌂</button><button id="beallit" aria-label="Beállítás" title="Beállítás" aria-expanded="false">☰</button>
+</nav>
+
+<section id="varos" hidden>
+  <div id="varos-lap"></div>
+  <div id="varos-feliratok"></div>
+  <h2 id="varos-cim"></h2>
+  <button id="varos-be">Vissza a térképre</button>
+</section>
+
+<button id="dm-jel" hidden>DM mód · kilépés</button>
+<div id="tipp" hidden role="status">Koppints oda, ahová a gombostűt szúrnád.</div>
+
+<div id="uzenet">A térkép betöltése…</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
