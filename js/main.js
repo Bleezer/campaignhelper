@@ -6,13 +6,14 @@ import { Feliratok } from './feliratok.js';
 import { Varos } from './varos.js';
 import { Kartya } from './kartya.js';
 import { Gombostuk } from './gombostuk.js';
+import { Kronika } from './kronika.js';
 import { $, uj } from './elem.js';
 
 const nyugodt = matchMedia('(prefers-reduced-motion: reduce)').matches;   // aki kevés mozgást kér
 const json = async ut => (await fetch(ut)).json();
 
 async function indul() {
-  const [adat, { helyek, utak, varosok }] = await Promise.all([json('adatok/elemek.json'), json('adatok/helyek.json')]);
+  const [adat, { helyek, utak, varosok }, kronikaAdat] = await Promise.all(['elemek', 'helyek', 'kronika'].map(n => json(`adatok/${n}.json`)));
   const W = adat.szelesseg, H = adat.magassag, tx = x => (x - W / 2) / S, tz = y => (y - H / 2) / S;   // térképpont -> tér
 
   const kod = new Kodterkep(W, H, helyek, utak, nyugodt);
@@ -34,9 +35,10 @@ async function indul() {
     feliratok.kijelol(h); kamera.odarepul(tx(h.x), tz(h.y));
   };
   const feliratok = new Feliratok($('feliratok'), helyek, nyit);
+  const varosHely = h => { kartya.hely(h, { zaraskor: () => { varos.feliratok.kijelol(null); if (varos.adat) varos.rajzol(); } }); varos.feliratok.kijelol(h); varos.rajzol(); };
   const varos = new Varos(varosok, {
     koppintas: (x, y) => { kiir(x, y); tuk.koppintas(varos.id, x, y); },
-    kattintas: h => { kartya.hely(h, { zaraskor: () => { varos.feliratok.kijelol(null); if (varos.adat) varos.rajzol(); } }); varos.feliratok.kijelol(h); varos.rajzol(); },
+    kattintas: h => varosHely(h),
     rajzolas: () => tuk.elhelyez(varos.id, t => varos.pont(t)),
     zaraskor: () => { kartya.bezar(); tuk.mod(false); },
   });
@@ -45,6 +47,7 @@ async function indul() {
     const x = p[0] * S + W / 2, y = p[1] * S + H / 2; if (x < 0 || y < 0 || x > W || y > H) return;
     kiir(x, y); tuk.koppintas('domain', x, y);
   };
+  const kronika = new Kronika(kronikaAdat, helyek, varosok, (h, v) => { kartya.bezar(); if (v) { varos.nyit(v, dm); varos.kozep(h); varosHely(h); } else { if (varos.adat) varos.bezar(); nyit(h); } });
   tuk.valtozott = () => varos.adat && varos.rajzol();
   await tuk.betolt();
   document.fonts?.ready.then(() => { for (const h of helyek) h.sz = 0; });   // a betűtípus megérkezése után újramérjük a neveket
@@ -52,9 +55,9 @@ async function indul() {
   // DM mód: eltűnik a köd, előjönnek a titkos helyek és a mesélői jegyzetek.
   // Ez egyelőre csak nézet. Valódi védelmet a belépés ad majd.
   const dmMod = be => {
-    dm = kod.dm = kartya.dm = feliratok.dm = be; if (varos.feliratok) varos.feliratok.dm = be;
+    dm = kod.dm = kronika.dm = kartya.dm = feliratok.dm = be; if (varos.feliratok) varos.feliratok.dm = be;
     $('dm').checked = be; $('dm-jel').hidden = !be; document.body.classList.toggle('dm', be);
-    if (varos.adat) varos.rajzol(); kartya.ujra?.();
+    tuk.dmMod(be); if (varos.adat) varos.rajzol(); kartya.ujra?.();
     const n = kartya.ujra && (varos.adat ? varos.feliratok : feliratok); if (n && kartya.nyitottHely) n.kijelol(kartya.nyitottHely);
   };
   $('dm').onchange = e => dmMod(e.target.checked); $('dm-jel').onclick = () => dmMod(false);

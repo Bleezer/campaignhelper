@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Morticollis</title>
-<meta name="claude:search" content="Egy fantasy kampány interaktív térképe: a rajzolt vidék domború, forgatható 3D tájként jelenik meg felálló hegyekkel, erdőkkel és várakkal. A bejárt részek tiszták, az ismeretlent mozgó köd fedi. A helyekre kattintva kártya nyílik, a városnak saját térképe van. Saját vagy közös gombostűket lehet leszúrni, és van mesélői nézet.">
+<meta name="claude:search" content="Egy fantasy kampány interaktív térképe: a rajzolt vidék domború, forgatható 3D tájként jelenik meg felálló hegyekkel, erdőkkel és várakkal. A bejárt részek tiszták, az ismeretlent mozgó köd fedi. A helyekre kattintva kártya nyílik, a városnak saját térképe van. A Krónikában leírások, személyek, céhek és újságok olvashatók. Saját vagy közös gombostűket lehet leszúrni, és van mesélői nézet.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya:ital@0;1&display=swap">
 <link rel="stylesheet" href="stilus.css">
@@ -12,6 +12,7 @@
 <canvas id="terkep" tabindex="0" aria-label="Domború térkép. Húzással vagy a nyilakkal mozgatható, jobb gombbal forgatható."></canvas>
 <div id="arny"></div>
 <h1>Morticollis</h1>
+<button id="kronika-gomb">Krónika</button>
 <div id="feliratok"></div>
 <div id="sugo" hidden></div>
 
@@ -40,6 +41,12 @@
   <h2 id="varos-cim"></h2>
   <button id="varos-be">Vissza a térképre</button>
 </section>
+
+<dialog id="kronika" aria-label="Krónika">
+  <header><button id="kronika-vissza">‹ Lista</button><b>Krónika</b><button class="x" id="kronika-be" aria-label="Bezárás">×</button></header>
+  <nav id="kronika-menu" aria-label="Tartalom"></nav>
+  <article id="kronika-lap"></article>
+</dialog>
 
 <button id="dm-jel" hidden>DM mód · kilépés</button>
 <div id="tipp" hidden role="status">Koppints oda, ahová a gombostűt szúrnád.</div>

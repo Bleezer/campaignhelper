@@ -52,6 +52,8 @@ body.dm .f{color:var(--tinta)}body.dm .f:hover,body.dm .f.nyitott{color:var(--ar
 .tu::before{content:"";position:absolute;left:21px;top:20px;width:2.5px;height:28px;background:linear-gradient(#f3efe2,#8d8a80)}
 .tu::after{content:"";position:absolute;left:13px;top:6px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9d8f,#b3202c 55%,#6d0f18)}
 .tu.privat::after{background:radial-gradient(circle at 35% 30%,#b9dcff,#2f6fb5 55%,#173c69)}
+.tu.dm::after{background:radial-gradient(circle at 35% 30%,#fff3b0,#e8b91c 55%,#8a6500)}
+.torles{color:#ffb3a8}
 body.szur #terkep,body.szur #varos{cursor:crosshair}
 body.szur .f,body.szur .tu{pointer-events:none!important}
 #sav button[aria-pressed=true]{background:var(--arany);color:#1d1a10}
@@ -61,6 +63,47 @@ body.szur .f,body.szur .tu{pointer-events:none!important}
 .urlap .radio,.kapcsolo{display:flex!important;align-items:center;gap:10px;min-height:44px;margin:4px 0 0!important;color:var(--tinta)!important}
 .radio input,#panel .kapcsolo input{width:20px;height:20px;flex:none;accent-color:var(--arany)}
 a.fo{text-decoration:none;width:max-content;line-height:28px}
+
+/* képek, Krónika */
+#kronika-gomb{position:fixed;left:16px;top:clamp(50px,6.2vw,68px);min-height:44px;padding:0 18px;background:var(--lap);border:1px solid var(--arany);border-radius:6px;font:700 18px/1 var(--cim)}
+#kronika-gomb:hover{background:var(--arany);color:#1d1a10}
+.kepgomb{display:block;width:100%;padding:0;margin-top:10px;border:0;background:none;cursor:zoom-in}
+.kepgomb img{display:block;width:100%;margin:0!important;border-radius:6px}
+#kartya .kepgomb img{height:270px;object-fit:cover;object-position:50% 0}
+.npc p{color:var(--halk);font-size:16px}.npc b{display:block;margin-top:8px}
+.kepnezo{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0d1110}
+.kepnezo div{width:100%;height:100%;overflow:auto;display:grid;place-items:center}
+.kepnezo img{max-width:100vw;max-height:100dvh;cursor:zoom-in}.kepnezo.teljes div{place-items:start center}.kepnezo.teljes img{max-width:none;max-height:none;cursor:zoom-out}
+.kepnezo .x,#kronika .x{position:absolute;color:var(--tinta)}.kepnezo .x{background:var(--lap);border-radius:6px}
+#kronika{width:min(1120px,calc(100vw - 32px));height:calc(100dvh - 32px);max-width:none;max-height:none;padding:0;border:1px solid var(--vonal);border-radius:10px;background:#1a201f;color:var(--tinta);overflow:hidden}
+#kronika[open]{display:grid;grid-template:56px minmax(0,1fr)/250px minmax(0,1fr)}
+#kronika::backdrop{background:#0d1110c0}
+#kronika header{grid-column:1/-1;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid var(--vonal);font:700 24px/1 var(--cim)}
+#kronika-vissza{display:none}
+#kronika-menu{overflow-y:auto;padding:4px 10px 20px;border-right:1px solid var(--vonal)}
+#kronika-menu h3{margin:16px 8px 4px;font:700 17px/1.2 var(--cim);color:var(--arany)}
+#kronika-menu button{display:block;width:100%;min-height:40px;padding:7px 8px;border:0;border-radius:6px;background:none;text-align:left;line-height:1.25}
+#kronika-menu button:hover{background:#2a3331}#kronika-menu [aria-current]{background:#37423f}
+#kronika-lap{overflow-y:auto;padding:22px clamp(16px,4vw,44px) 44px;overscroll-behavior:contain}
+#kronika-lap h2{margin:0 0 14px;font:700 clamp(26px,4vw,36px)/1.1 var(--cim)}
+#kronika-lap h4{margin:24px 0 0;font:700 21px/1.2 var(--cim);color:var(--arany)}
+.szoveg{max-width:66ch}.szoveg p{margin:10px 0 0;font-size:18px;line-height:1.55}
+.cikk .kepgomb{margin:0 0 18px}
+.alak{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:start}.alak h4:first-child{margin-top:0}.alak .szoveg>p:first-child{margin-top:0}
+.ujsag{max-width:760px}
+.ures{color:var(--halk);font-style:italic}.mesel{color:#f0b9a8}
+.gorget{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:17px}
+thead th{color:var(--arany);font:700 17px/1.2 var(--cim)}th,td{padding:8px 10px;border-bottom:1px solid #333d3a;text-align:center;font-variant-numeric:tabular-nums}
+tr>:first-child{text-align:left;font-weight:400}td.nincs{color:#6f7a74}
+@media(max-width:760px){
+  #kronika{width:100vw;height:100dvh;margin:0;border:0;border-radius:0}
+  #kronika[open]{grid-template:56px minmax(0,1fr)/minmax(0,1fr)}
+  #kronika-menu{border:0}#kronika-lap,#kronika.olvas #kronika-menu{display:none}#kronika.olvas #kronika-lap{display:block}
+  #kronika.olvas #kronika-vissza{display:block;border:0;background:none;min-height:44px;padding:0 14px 0 0;font:700 18px/1 var(--cim);color:var(--arany)}
+  .alak{grid-template-columns:minmax(0,1fr)}.alak .kepgomb img{max-height:62vh;object-fit:cover;object-position:50% 0}
+  #kronika-lap{padding-inline:12px}
+  table{font-size:15px}th,td{padding:8px 3px}thead th{font-size:14px;letter-spacing:-.2px}
+}
 
 /* várostérkép */
 #varos{position:fixed;inset:0;z-index:4;background:#2a231a;overflow:hidden;touch-action:none;cursor:grab}

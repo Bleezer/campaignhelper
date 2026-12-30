@@ -1,5 +1,6 @@
 // A kártya: ugyanazt használja a domaintérkép, a várostérkép és a gombostűk űrlapja.
 import { $, uj } from './elem.js';
+import { bekezdesek, nagyithato } from './szoveg.js';
 const ALLAPOT = { jartunk: 'Jártunk itt', hallottunk: 'Hallottunk róla', ismeretlen: 'Ismeretlen vidék' };
 
 export class Kartya {
@@ -18,17 +19,17 @@ export class Kartya {
 
   // Egy hely adatlapja
   hely(h, { zaraskor, gombok = [] } = {}) {
-    const ki = [h.allapot && uj('p', ALLAPOT[h.allapot], { className: 'allapot' })];
-    if (h.kep) ki.push(uj('img', '', { src: h.kep, alt: h.nev }));
-    ki.push(h.leiras ? uj('p', h.leiras) : uj('p', 'Még nincs leírás.', { className: 'ures' }));
+    const ki = [h.alcim && uj('p', h.alcim, { className: 'ures' }), h.allapot && uj('p', ALLAPOT[h.allapot], { className: 'allapot' })];
+    if (h.kep) ki.push(nagyithato(h.kep, h.nev));
+    ki.push(...(h.leiras ? bekezdesek(h.leiras) : [uj('p', 'Még nincs leírás.', { className: 'ures' })]));
     const npck = (h.npck || []).filter(n => this.dm || !n.titkos);
     if (npck.length) ki.push(uj('h3', 'NPC-k'), ...npck.map(n => {
-      const d = uj('div', '', { className: 'npc' }); if (n.kep) d.append(uj('img', '', { src: n.kep, alt: n.nev }));
-      d.append(uj('b', n.nev), uj('span', n.leiras || '')); if (this.dm && n.dm) d.append(uj('span', n.dm, { className: 'mesel' })); return d;
+      const d = uj('div', '', { className: 'npc' }); if (n.kep) d.append(nagyithato(n.kep, n.nev));
+      d.append(uj('b', n.nev), ...bekezdesek(n.leiras)); if (this.dm && n.dm) d.append(uj('span', n.dm, { className: 'mesel' })); return d;
     }));
     if (this.dm) ki.push(uj('h3', 'Mesélői jegyzet'), uj('p', h.dm || 'Nincs mesélői jegyzet.', { className: h.dm ? 'mesel' : 'ures' }));
     if (/^https:\/\//.test(h.link?.url)) ki.push(uj('a', h.link.nev || 'Megnyitás', { href: h.link.url, target: '_blank', rel: 'noopener', className: 'fo' }));
-    this.mutat(h.nev, [...ki, ...gombok], zaraskor);
+    this.mutat(h.nev, [...gombok, ...ki], zaraskor);
     this.nyitottHely = h;
     this.ujra = () => this.hely(h, { zaraskor, gombok });       // DM mód váltásakor újrarajzoljuk
   }

@@ -1,6 +1,6 @@
 // Ködtérkép: egy kis fekete-fehér kép arról, hol van köd.
 // Fehér = ismeretlen, fekete = jártunk ott, szürke = hallottunk róla.
-const TISZTA = { jartunk: 1, hallottunk: .5, ismeretlen: 0 };
+const TISZTA = { jartunk: 1, hallottunk: .3, ismeretlen: 0 };
 
 export class Kodterkep {
   constructor(W, H, helyek, utak, nyugodt) {

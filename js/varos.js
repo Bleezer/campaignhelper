@@ -38,6 +38,8 @@ export class Varos {
   }
   nagyit(k, cx = innerWidth / 2, cy = innerHeight / 2) { const s = clamp(this.s * k, this.legkisebb, 3); this.x = cx - (cx - this.x) * s / this.s; this.y = cy - (cy - this.y) * s / this.s; this.s = s; this.rajzol(); }
 
+  kozep(h) { this.s = clamp(Math.max(this.s, .9), this.legkisebb, 3); this.x = innerWidth * (innerWidth > 760 ? .38 : .5) - h.x * this.s; this.y = innerHeight * (innerWidth > 760 ? .5 : .28) - h.y * this.s; this.rajzol(); }
+
   rajzol() {
     const a = this.adat, tart = (p, kepernyo, kep) => kep <= kepernyo ? (kepernyo - kep) / 2 : clamp(p, kepernyo - kep, 0);
     this.x = tart(this.x, innerWidth, a.szelesseg * this.s); this.y = tart(this.y, innerHeight, a.magassag * this.s);
