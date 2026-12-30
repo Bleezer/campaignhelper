@@ -28,6 +28,10 @@ Az adatbázis felépítése és a jogosultságok az `adatbazis/` mappában vanna
 
 A piros jegyzetek a böngészőben, AES-GCM titkosítással készülnek el, az adatbázisba csak a titkosított szöveg kerül. A kulcsot a DM belépési jelszava nyitja, külön jelszó nincs. **Ha a DM elfelejti a jelszavát, vagy más állítja vissza neki, a korábbi piros jegyzetek nem olvashatók többé.** A jelszót ezért az oldalon, a ☰ menüben érdemes cserélni. Törléskor semmi nem vész el végleg, a korábbi változatok a `naplo` táblában maradnak.
 
+## NPC-k
+
+Bárki vehet fel újat a hely kártyájának alján, a **+ NPC** gombbal. A játékos a saját maga által felvettet szerkesztheti és törölheti, a DM mindet. Az **NPC szerkesztése** alatt a név, a leírás, a képek és a hely is átírható, ott lehet törölni is. A törölt NPC a hely kártyáján visszaállítható.
+
 ## Írások és képek
 
 A Krónika első része a játékosok írásaié és rajzaié, időrendben. Egy darab tartozhat helyhez, NPC-hez vagy gombostűhöz: ott a kártyán is megjelenik, a térképen pedig egy kis toll jelzi.

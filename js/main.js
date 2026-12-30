@@ -7,6 +7,7 @@ import { Varos } from './varos.js';
 import { Kartya } from './kartya.js';
 import { Jegyzetek } from './jegyzetek.js';
 import { Irasok } from './irasok.js';
+import { kornyezet } from './szerkeszto.js';
 import { Kronika } from './kronika.js';
 import { $, uj } from './elem.js';
 import { api } from './api.js';
@@ -38,6 +39,7 @@ async function indul() {
   // A részek összekötése
   const kartya = new Kartya(), tuk = kartya.jegyzetek = new Jegyzetek(kartya, adatok.profilok, () => valtozott());
   const mindenHely = [...helyek.map(h => [h, null]), ...Object.entries(varosok).flatMap(([id, v]) => v.helyek.map(h => [h, id]))];
+  Object.assign(kornyezet, { helyek: mindenHely, adatok });
   const irasok = kartya.irasok = tuk.irasok = new Irasok(adatok, mindenHely, tuk, () => valtozott()), jelol = f => f.jelol(h => tuk.vanItt(h), h => irasok.vanItt(h));
   const nyit = h => {                                         // egy hely a domaintérképen
     const gombok = [];

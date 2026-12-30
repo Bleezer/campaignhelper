@@ -1,7 +1,7 @@
 // Krónika: a csapat írásai, a világ leírásai, a személyek, a céhek, az újság és a hírnév egy helyen.
 import { $, uj } from './elem.js';
 import { bekezdesek, galeria, nagyithato } from './szoveg.js';
-import { szerkesztoGomb } from './szerkeszto.js';
+import { irhato, szerkesztoGomb } from './szerkeszto.js';
 
 export class Kronika {
   // ugras(hely, varosId): a térképre visz
@@ -18,7 +18,7 @@ export class Kronika {
   jelez() { $('kronika-gomb').classList.toggle('vanuj', this.irasok.vanUj()); }
   // Félbehagyott írást elsőre nem enged eldobni
   #szabad() { return $('kronika-lap').querySelector('form')?.elengedi?.() ?? true; }
-  frissit() { this.#osszeallit(); this.jelez(); if (!$('kronika').open || !this.most) return; const c = $('kronika-lap'), y = c.scrollTop, o = $('kronika').classList.contains('olvas'); this.#lap(this.most.rajzol ? this.most : this.lapok.find(l => l.id === this.most.id)); c.scrollTop = y; $('kronika').classList.toggle('olvas', o); }
+  frissit() { this.#osszeallit(); this.jelez(); if (!$('kronika').open || !this.most) return; const c = $('kronika-lap'), y = c.scrollTop, o = $('kronika').classList.contains('olvas'); this.#lap(this.most.rajzol ? this.most : this.lapok.find(l => l.id === this.most.id) ?? this.lapok[0]); c.scrollTop = y; $('kronika').classList.toggle('olvas', o); }
 
   // A lapok a helyekből, az NPC-kből és a cikkekből állnak össze. A tabla és a sor mondja meg, mit szerkeszt a DM.
   #osszeallit() {
@@ -39,7 +39,8 @@ export class Kronika {
     m.replaceChildren(uj('h3', 'Írások és képek'), ...this.irasok.menu().map(l => gomb(l, l.felirat)));
     for (const l of this.lapok) (csop[l.csoport] ??= []).push(l);
     for (const nev of ['Vidék', 'Személyek', 'Céhek', 'Álarc Nélkül', 'Csapat', ...Object.keys(csop)]) {
-      if (!csop[nev]) continue; m.append(uj('h3', nev));
+      if (!csop[nev]) continue; if (nev !== 'Álarc Nélkül') csop[nev].sort((a, b) => a.cim.localeCompare(b.cim, 'hu'));   // az újság a megjelenés sorrendjében marad
+      m.append(uj('h3', nev));
       m.append(...csop[nev].map(l => gomb(l)));
       delete csop[nev];
     }
@@ -54,7 +55,7 @@ export class Kronika {
     if (!l.szoveg && !l.nagy && !l.tabla) sz.append(uj('p', 'Még nincs leírás.', { className: 'ures' }));
     if (l.npck?.length) { sz.append(uj('h4', 'Személyek')); for (const n of l.npck) sz.append(uj('button', n.nev, { className: 'mellek', onclick: () => this.#lap(this.lapok.find(x => x.id === n.id)) })); }
     if (l.tabla) sz.append(this.#tabla(l.tabla));
-    if (l.tabla_ && (this.dm || l.sor_.jatekos)) sz.append(szerkesztoGomb(l.tabla_, l.sor_, () => this.valtozott(), this.dm));
+    if (l.tabla_ && irhato(l.sor_, this.dm)) sz.append(szerkesztoGomb(l.tabla_, l.sor_, () => this.valtozott(), this.dm));
     if (l.cel) sz.append(this.irasok.doboz(l.cel), this.jegyzetek.doboz(l.cel));
     if (l.hely) sz.append(uj('button', `Mutasd a térképen: ${l.hely.nev}`, { className: 'fo', onclick: () => { this.bezar(); this.ugras(l.hely, l.varos); } }));
     if (sz.childNodes.length) doboz.append(sz); c.append(doboz);

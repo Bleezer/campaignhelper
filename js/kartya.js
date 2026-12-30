@@ -1,7 +1,8 @@
 // A kártya: ugyanazt használja a domaintérkép, a várostérkép és a gombostűk űrlapja.
+import { api } from './api.js';
 import { $, uj } from './elem.js';
 import { bekezdesek, galeria, nagyithato } from './szoveg.js';
-import { szerkesztoGomb } from './szerkeszto.js';
+import { irhato, kornyezet, szerkesztoGomb, ujNpcGomb } from './szerkeszto.js';
 const ALLAPOT = { jartunk: 'Jártunk itt', hallottunk: 'Hallottunk róla', ismeretlen: 'Ismeretlen vidék' };
 
 export class Kartya {
@@ -25,7 +26,7 @@ export class Kartya {
 
   // Egy hely adatlapja. A jegyzetek és a valtozott mezőt a main.js állítja be.
   hely(h, { zaraskor, gombok = [] } = {}) {
-    const szerk = (t, s) => (this.dm || s.jatekos) && szerkesztoGomb(t, s, () => this.valtozott(), this.dm), ures = () => uj('p', 'Még nincs leírás.', { className: 'ures' });
+    const szerk = (t, s) => irhato(s, this.dm) && szerkesztoGomb(t, s, () => this.valtozott(), this.dm), ures = () => uj('p', 'Még nincs leírás.', { className: 'ures' });
     const ki = [h.alcim && uj('p', h.alcim, { className: 'ures' }), h.allapot && uj('p', ALLAPOT[h.allapot], { className: 'allapot' })];
     if (h.kep) ki.push(nagyithato(h.kep, h.nev), galeria(h));
     ki.push(...(h.leiras ? bekezdesek(h.leiras) : [ures()]), szerk('hely', h));
@@ -35,6 +36,9 @@ export class Kartya {
       const d = uj('div', '', { className: 'npc' }); if (n.kep) d.append(nagyithato(n.kep, n.nev), galeria(n));
       d.append(uj('b', n.nev), ...bekezdesek(n.leiras)); const s = szerk('npc', n); if (s) d.append(s); const i = this.irasok.doboz({ npc_id: n.id }, true); if (i) d.append(i); d.append(this.jegyzetek.doboz({ npc_id: n.id })); return d;
     }));
+    ki.push(ujNpcGomb(h.id, () => this.valtozott()));
+    for (const n of kornyezet.adatok.toroltNpck.filter(n => n.hely_id === h.id && irhato(n, this.dm))) ki.push(uj('button', `Törölt NPC visszaállítása: ${n.nev}`, { type: 'button', className: 'kis', onclick: async e => {
+      e.target.disabled = true; try { const r = await api.modosit('npc', n, { torolve: null }); if (r) { Object.assign(n, r); kornyezet.adatok.besorol(); } this.valtozott(); } catch (x) { e.target.textContent = x.message; } } }));
     this.mutat(h.nev, [...gombok, ...ki], zaraskor);
     this.nyitottHely = h; this.ujra = () => this.hely(h, { zaraskor, gombok });
   }
