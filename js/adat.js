@@ -19,6 +19,7 @@ export async function betolt() {
   let utolso = [...helySorok, ...npcSorok, ...cikkek].reduce((m, r) => r.modositva > m ? r.modositva : m, '1970-01-01T00:00:00Z');
   return {
     profilok: new Map(profilok.map(p => [p.id, p])), ures: !domain, utak: domain?.utak ?? [], helyek: ezen('domain'), varosok, cikkek, szemelyek, toroltNpck, hosok, besorol,
+    mindenSor: () => Object.values(mind).flatMap(m => [...m.values()]),
     ujNpc(r) { npck.set(r.id, r); besorol(); },
     kovetkezoSor: () => Math.max(0, ...[...npck.values()].map(n => n.sor)) + 1,
     // Átveszi, amit a DM közben módosított. Igazat ad, ha volt változás.

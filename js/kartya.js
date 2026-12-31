@@ -41,6 +41,7 @@ export class Kartya {
     for (const n of kornyezet.adatok.toroltNpck.filter(n => n.hely_id === h.id && irhato(n, this.dm))) ki.push(uj('button', `Törölt NPC visszaállítása: ${n.nev}`, { type: 'button', className: 'kis', onclick: async e => {
       e.target.disabled = true; try { const r = await api.modosit('npc', n, { torolve: null }); if (r) { Object.assign(n, r); kornyezet.adatok.besorol(); } this.valtozott(); } catch (x) { e.target.textContent = x.message; } } }));
     this.mutat(h.nev, [...gombok, ...ki], zaraskor);
+    this.ujdonsagok.latta(e => e.hely === h && !e.kulcs.startsWith('iras:'));   // az írást külön kell megnyitni
     this.nyitottHely = h; this.ujra = () => this.hely(h, { zaraskor, gombok });
   }
 }

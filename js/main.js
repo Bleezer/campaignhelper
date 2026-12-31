@@ -8,6 +8,7 @@ import { Kartya } from './kartya.js';
 import { Jegyzetek } from './jegyzetek.js';
 import { Irasok } from './irasok.js';
 import { kornyezet } from './szerkeszto.js';
+import { Ujdonsagok } from './ujdonsagok.js';
 import { Kronika } from './kronika.js';
 import { $, uj } from './elem.js';
 import { api } from './api.js';
@@ -40,7 +41,7 @@ async function indul() {
   const kartya = new Kartya(), tuk = kartya.jegyzetek = new Jegyzetek(kartya, adatok.profilok, () => valtozott());
   const mindenHely = [...helyek.map(h => [h, null]), ...Object.entries(varosok).flatMap(([id, v]) => v.helyek.map(h => [h, id]))];
   Object.assign(kornyezet, { helyek: mindenHely, adatok });
-  const irasok = kartya.irasok = tuk.irasok = new Irasok(adatok, mindenHely, tuk, () => valtozott()), jelol = f => f.jelol(h => tuk.vanItt(h), h => irasok.vanItt(h));
+  const irasok = kartya.irasok = tuk.irasok = new Irasok(adatok, mindenHely, tuk, () => valtozott()), jelol = f => f.jelol(h => tuk.vanItt(h), h => irasok.vanItt(h), h => ujdonsagok.vanItt(h));
   const nyit = h => {                                         // egy hely a domaintérképen
     const gombok = [];
     if (h.terkep) gombok.push(uj('button', 'Várostérkép megnyitása', { className: 'fo', onclick: () => { kartya.bezar(); varosNyit(h.terkep); } }));
@@ -65,17 +66,21 @@ async function indul() {
   // Egy ponthoz visz a megfelelő térképen, és kinyitja a kártyáját
   const ugrik = (p, v, mutat) => { kartya.bezar(); if (v) { varosNyit(v); varos.kozep(p); } else { if (varos.adat) varos.bezar(); kamera.odarepul(tx(p.x), tz(p.y)); } mutat(p); };
   irasok.ugras = ({ hely, varos: v, tu }) => { if (!kronika.bezar()) return; tu ? ugrik(tu, tu.terkep_id === 'domain' ? null : tu.terkep_id, j => tuk.mutat(j)) : ugrik(hely, v, v ? varosHely : nyit); };
+  const mindJelol = () => { tuk.frissit(); jelol(feliratok); if (varos.adat) { jelol(varos.feliratok); varos.rajzol(); } kronika.jelez(); };
+  const ujdonsagok = kartya.ujdonsagok = tuk.ujdonsagok = irasok.ujdonsagok = kronika.ujdonsagok = new Ujdonsagok({
+    adatok, helyek: mindenHely, jegyzetek: tuk, irasok, jelol: mindJelol,
+    ugras: { hely: (hely, v) => irasok.ugras({ hely, varos: v }), tu: tu => irasok.ugras({ tu }), lap: id => kronika.nyit(id), iras: id => irasok.nyit(irasok.lapja(id)) },
+  });
   addEventListener('beforeunload', e => { if (document.querySelector('#kronika-lap form')?.piszkos) e.preventDefault(); });
   // Bármi változott: a térkép jelölései, a nyitott kártya és a Krónika is frissül
   const valtozott = kartya.valtozott = () => {
-    tuk.frissit(); jelol(feliratok);
-    if (varos.adat) { jelol(varos.feliratok); varos.rajzol(); }
+    ujdonsagok.szamol(); mindJelol();
     if (!kartya.irnak) kartya.frissit(); if (!kronika.irnak) kronika.frissit();
   };
   if (en.dm) await titok.indit(en.nev, jelszo).catch(e => console.warn('DM-kulcs:', e.message));
-  await Promise.all([tuk.betolt(), irasok.betolt()]); valtozott();
+  await Promise.all([tuk.betolt(), irasok.betolt()]); await ujdonsagok.betolt(); valtozott();
   // Percenként kétszer, és amikor visszatérünk a lapra, megnézzük, írt-e valaki valamit
-  const szinkron = async () => { if (document.hidden || szinkron.fut) return; szinkron.fut = true; try { if ((await Promise.all([tuk.betolt(), irasok.betolt(), adatok.frissit()])).some(Boolean)) valtozott(); } catch (e) { console.warn('Szinkron:', e.message); } szinkron.fut = false; };
+  const szinkron = async () => { if (document.hidden || szinkron.fut) return; szinkron.fut = true; try { if ((await Promise.all([tuk.betolt(), irasok.betolt(), adatok.frissit(), ujdonsagok.betolt()])).some(Boolean)) valtozott(); } catch (e) { console.warn('Szinkron:', e.message); } szinkron.fut = false; };
   setInterval(szinkron, 30000); addEventListener('focus', szinkron);
   document.fonts?.ready.then(() => { for (const h of helyek) h.sz = 0; });   // a betűtípus megérkezése után újramérjük a neveket
 
@@ -84,10 +89,11 @@ async function indul() {
   const dmMod = async be => {
     $('dm-hiba').textContent = '';
     if (be) { try { be = await titok.kinyit(); } catch (e) { be = false; $('dm-hiba').textContent = e.message; } }
-    await tuk.dmMod(be); dm = kod.dm = kronika.dm = kartya.dm = feliratok.dm = be;
+    await tuk.dmMod(be); dm = kod.dm = feliratok.dm = be; kronika.dm = kartya.dm = be || en.szerkeszto;
     if (!be && kartya.irnak) kartya.bezar();
     $('dm').checked = be; $('dm-jel').hidden = !be; document.body.classList.toggle('dm', be); valtozott();
   };
+  kronika.dm = kartya.dm = !!en.szerkeszto;   // a szerkesztő mindig szerkeszthet, de nem lát titkokat
   $('dm-sor').hidden = !en.dm; $('dm').onchange = e => dmMod(e.target.checked); $('dm-jel').onclick = () => dmMod(false);
   $('ki').textContent = en.nev; $('jelszocsere').onclick = () => jelszoCsere(en);
   $('kilep').onclick = async () => { await titok.elfelejt(); await api.kilep(); location.reload(); };
@@ -116,6 +122,7 @@ async function indul() {
     tuk.elhelyez('domain', t => kamera.kepernyore(tx(t.x), kep.magassag(t.x, t.y), tz(t.y)));
   }
   $('uzenet').hidden = true; requestAnimationFrame(kocka);
-  if (en.dm) dmMod(true);
+  if (en.dm) await dmMod(true);
+  if (!kartya.irnak) ujdonsagok.nyit();
 }
 indul().catch(e => { console.error(e); $('uzenet').hidden = false; $('uzenet').textContent = 'A térkép nem tudott elindulni: ' + e.message; });

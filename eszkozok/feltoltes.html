@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="../stilus.css"><style>body{overflow:auto;padding:24px}main{max-width:640px;margin:auto}pre{white-space:pre-wrap;background:#121716;padding:14px;border-radius:6px}</style></head>
 <body><main>
 <h2>Adatok és képek feltöltése</h2>
-<p>A gépeden lévő <code>adatok</code> és <code>kepek</code> mappát tölti fel az adatbázisba. DM joggal rendelkező felhasználó kell hozzá. Többször is futtatható: a képeket frissíti, a már fent lévő szövegeket nem írja felül.</p>
+<p>A gépeden lévő <code>adatok</code> és <code>kepek</code> mappát tölti fel az adatbázisba. DM- vagy szerkesztőjoggal rendelkező felhasználó kell hozzá. Többször is futtatható: a képeket frissíti, a már fent lévő szövegeket nem írja felül.</p>
 <form id="f" class="urlap"><label>Karakter neve<input id="nev" autocomplete="username" required></label><label>Jelszó<input id="jelszo" type="password" autocomplete="current-password" required></label><button class="fo">Feltöltés</button></form>
 <pre id="ki" role="status">Még nem indult el.</pre></main>
 <script type="module">
@@ -14,7 +14,7 @@ $('f').onsubmit = async e => {
   e.preventDefault(); const gomb = $('f').querySelector('button'); gomb.disabled = true; $('ki').textContent = '';
   try {
     await api.belep($('nev').value, $('jelszo').value); $('jelszo').value = '';
-    const [en] = await api.olvas('profil', 'id=eq.' + api.id); if (!en?.dm) throw Error('Ehhez DM jog kell.');
+    const [en] = await api.olvas('profil', 'id=eq.' + api.id); if (!en?.dm && !en?.szerkeszto) throw Error('Ehhez DM- vagy szerkesztőjog kell.');
     const [h, k, elemek] = await Promise.all(['helyek', 'kronika', 'elemek'].map(async n => (await helyi(`adatok/${n}.json`)).json()));
     const hely = (x, i, t) => ({ id: x.id, terkep_id: t, sor: i, nev: x.nev, alcim: x.alcim ?? null, x: x.x, y: x.y, magas: x.magas ?? 0, nagy: !!x.nagy, terulet: !!x.terulet, ceh: !!x.ceh, allapot: x.allapot ?? null, sugar: x.sugar ?? null, altterkep: x.terkep ?? null, kep: x.kep ?? null, link: x.link ?? null, leiras: x.leiras ?? '' });
     const npc = (n, i, hid) => ({ id: n.id, hely_id: hid, sor: i, nev: n.nev, kep: n.kep ?? null, leiras: n.leiras ?? '' });

@@ -51,6 +51,7 @@ export class Kronika {
 
   #lap(l) {
     if (!l || !this.#szabad()) return; this.most = l; this.#menu(); $('kronika').classList.add('olvas');
+    if (!l.rajzol) this.ujdonsagok.latta(e => !e.kulcs.startsWith('iras:') && (e.kulcs === 'cikk:' + l.id || (l.tabla_ === 'hely' ? e.hely === l.hely : !!e.npc && e.npc === l.id)));
     const c = $('kronika-lap'); c.scrollTop = 0; if (l.rajzol) { c.replaceChildren(); return l.rajzol(c); } c.replaceChildren(uj('h2', l.cim));
     const doboz = uj('div', '', { className: 'cikk' + (l.nagy ? ' ujsag' : ['Hősök', 'Személyek', 'Céhek', 'Bástyák'].includes(l.csoport) ? ' alak' : '') });
     if (l.kep) { const k = uj('div'); k.append(nagyithato(l.kep, l.cim), galeria(l)); doboz.append(k); }

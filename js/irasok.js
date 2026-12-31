@@ -9,14 +9,13 @@ import { doltBeillesztes } from './beillesztes.js';
 const nap = d => new Date(d + 'T12:00').toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' });
 const honap = d => new Date(d + 'T12:00').toLocaleDateString('hu-HU', { year: 'numeric', month: 'long' });
 const gomb = (szoveg, onclick, className = 'kis') => uj('button', szoveg, { type: 'button', className, onclick });
-const olvasottHely = () => 'kampany.olvasott.' + api.id;
 const lato = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { lato.unobserve(e.target); kepCim(e.target.dataset.ut).then(c => e.target.src = c, () => {}); } });   // a kis képek csak akkor töltődnek le, ha látszanak
 
 export class Irasok {
   // helyek: [[hely, városId|null]]. A lap(l) kirak egy lapot a Krónikába, a jegyzetek a gombostűkhöz kell.
   constructor({ profilok, szemelyek }, helyek, jegyzetek, valtozott) {
     Object.assign(this, { profilok, szemelyek, helyek, jegyzetek, valtozott, lista: new Map(), elolFriss: true });
-    this.en = profilok.get(api.id); try { this.olvasott = new Set(JSON.parse(localStorage.getItem(olvasottHely())) || []); } catch { this.olvasott = new Set(); }
+    this.en = profilok.get(api.id); this.feltolthet = this.en.dm || this.en.szerkeszto;   // más nevében is
   }
 
   // ---------- Adatok ----------
@@ -35,7 +34,7 @@ export class Irasok {
 
   #enyem(i) { return i.szerzo === api.id; }
   #irhato(i) { return this.#enyem(i) || (i.feltolto === api.id && !!i.kozzeteve); }
-  #uj(i) { return !!i.kozzeteve && !this.#enyem(i) && i.feltolto !== api.id && !this.olvasott.has(i.id); }
+  #uj(i) { return this.ujdonsagok.uj('iras:' + i.id); }
   #nev(id) { return this.profilok.get(id)?.nev ?? 'ismeretlen'; }
   // Időrendben, a legrégebbivel az elején
   #sorban(szuro = () => true) { return [...this.lista.values()].filter(i => !i.torolve && szuro(i)).sort((a, b) => a.datum.localeCompare(b.datum) || a.letrehozva.localeCompare(b.letrehozva)); }
@@ -105,7 +104,7 @@ export class Irasok {
   lapja(id) { return { id: 'iras-' + id, rajzol: c => this.#olvaso(c, id) }; }
   #olvaso(c, id) {
     const i = this.lista.get(id); if (!i || i.torolve) return this.idorend().rajzol(c);
-    if (i.kozzeteve && !this.olvasott.has(id)) { this.olvasott.add(id); try { localStorage.setItem(olvasottHely(), JSON.stringify([...this.olvasott])); } catch { /* akkor legközelebb is újnak látszik */ } queueMicrotask(() => this.jelez?.()); }
+    this.ujdonsagok.latta(e => e.kulcs === 'iras:' + id);
     const lap = uj('div', '', { className: 'iras' }), hol = this.#hol(i), [borito, ...tobbi] = i.kepek, kep = (k, n) => nagyithato(k, `${i.cim}, ${n}. kép`);
     lap.append(uj('h2', i.cim), uj('p', `${this.#nev(i.szerzo)} · ${nap(i.datum)}`, { className: 'meta' })); if (!i.kozzeteve) lap.append(uj('p', 'Piszkozat: csak te látod, a DM sem.', { className: 'ures' }));
     if (borito) lap.append(kep(borito, 1)); lap.append(...proza(i.szoveg), ...tobbi.map((k, n) => kep(k, n + 2)));
@@ -142,7 +141,9 @@ export class Irasok {
     const datum = uj('input', '', { type: 'date', required: true, value: i?.datum || new Date().toLocaleDateString('sv') }), hova = this.#hova(i || cel || {}), kepek = kepMezo(i?.kepek || [], 'irasok');
     f.append(uj('h2', i ? 'Szerkesztés' : 'Új írás vagy kép'), mezo('Cím', cim), mezo('Szöveg (képhez elhagyható)', sz), uj('p', 'Üres sor: új bekezdés. *Csillagok között*: dőlt betű. „# ” a sor elején: alcím.', { className: 'meta' }), kepek.elem, mezo('Hová tartozik?', hova), mezo('Mikor készült?', datum));
     const tuJel = uj('p', 'Ez a te sárga gombostűd, a többiek nem látják. Közzétételkor kék, vagyis közös lesz, a szövegével együtt.', { className: 'meta' }); f.append(tuJel);
-    let szerzo; if (this.en.dm && (!i || i.feltolto === api.id) && (!i || i.kozzeteve)) { szerzo = uj('select'); szerzo.append(...[...this.profilok.values()].map(p => uj('option', p.id === api.id ? `${p.nev} (én)` : p.nev, { value: p.id, selected: p.id === (i?.szerzo ?? api.id) }))); f.append(mezo('Szerző', szerzo)); }
+    let szerzo;
+    if (this.feltolthet && (!i || i.feltolto === api.id) && (!i || i.kozzeteve)) { szerzo = uj('select'); if (this.en.szerkeszto) { szerzo.required = true; szerzo.append(uj('option', 'Válassz…', { value: '' })); }
+      szerzo.append(...[...this.profilok.values()].filter(p => !p.szerkeszto).map(p => uj('option', p.id === api.id ? `${p.nev} (én)` : p.nev, { value: p.id, selected: p.id === (i?.szerzo ?? api.id) }))); f.append(mezo('Szerző', szerzo)); }
     const ki = () => szerzo?.value ?? i?.szerzo ?? api.id, kint = !!i?.kozzeteve, fo = uj('button', kint ? 'Mentés' : 'Közzététel', { className: 'fo' }), piszk = gomb('Mentés piszkozatként', () => f.reportValidity() && ment(false), 'mellek'), gombok = uj('div', '', { className: 'gombok' });
     const sargaTu = () => { const [m, v] = hova.value.split(':'), j = m === 'tu_id' && this.jegyzetek.tu(v); return j && j.fajta === 'sajat' ? j : null; };
     const igazit = () => { tuJel.hidden = !sargaTu(); piszk.hidden = kint || ki() !== api.id; }; igazit();

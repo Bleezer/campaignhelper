@@ -32,6 +32,14 @@ A piros jegyzetek a böngészőben, AES-GCM titkosítással készülnek el, az a
 
 A hősök is NPC-sorok, de a `hos` mező egy játékoshoz köti őket: csak ő szerkesztheti a sajátját, a DM sem, és törölni nem lehet. A bástyák a `bastya` jelölésű helyek. Mindkettő alá vehető fel NPC a Krónikában, a **+ NPC** gombbal: a menüben alattuk jelenik meg.
 
+## Újdonságok
+
+Belépéskor az **Amíg nem jártál itt** lista mutatja, mit tettek közzé vagy módosítottak a többiek. A térképen fénylő név vagy gombostű jelzi ugyanezt. Amit megnyitsz, az lekerül a listáról. Az állapot a fiókhoz tartozik (`latogatas` tábla), ezért minden eszközön egyezik. Saját jegyzet, DM-jegyzet és piszkozat sosem kerül bele.
+
+## Szerkesztő felhasználó
+
+A `Developer` fiók karbantartásra való (`profil.szerkeszto`). Minden helyet, NPC-t és Krónika-lapot szerkeszthet, és más nevében is tölthet fel írást. A sárga és piros jegyzeteket, a piszkozatokat és a hősöket nem éri el.
+
 ## NPC-k
 
 Bárki vehet fel újat a hely kártyájának alján, a **+ NPC** gombbal. A játékos a saját maga által felvettet szerkesztheti és törölheti, a DM mindet. Az **NPC szerkesztése** alatt a név, a leírás, a képek és a hely is átírható, ott lehet törölni is. A törölt NPC a hely kártyáján visszaállítható.
@@ -60,6 +68,7 @@ Ebben a sorrendben érdemes olvasni:
 4. `js/api.js`, `js/belepo.js`, `js/adat.js`: kapcsolat a Supabase-zel, könyvtár nélkül, `fetch` hívásokkal
 5. `js/jegyzetek.js`, `js/szerkeszto.js`, `js/kepfeltoltes.js`: jegyzetek, gombostűk, a leírások szerkesztése. Az ütközésvédelem (optimistic locking) az `api.modosit` hívásban van
 6. `js/titok.js`, `js/jelszo.js`: a DM-jegyzetek titkosítása, jelszócsere
+7. `js/ujdonsagok.js`: mi történt, amíg nem jártál itt
 7. `js/irasok.js`, `js/beillesztes.js`: a játékosok írásai, és a dőlt betűk megtartása beillesztéskor
 7. `js/kronika.js`, `js/varos.js`: a Krónika és a várostérkép
 8. `js/kodterkep.js`, `js/kamera.js`: a köd helye és a mozgatás
