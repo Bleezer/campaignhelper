@@ -73,6 +73,10 @@ A `stilus.css` a kinézet. Az `eszkozok/terkep_vago.py` a rajzolt térképből k
 - Az `arnyalok.js`-ben változtasd meg a fény irányát vagy a köd színét.
 - A `megjelenito.js`-ben a `RETEG` a ködrétegek száma. Nézd meg, mit tesz a képkockaszámmal.
 
+## Ébren tartás
+
+Az ingyenes Supabase egy hét csend után leáll. A `.github/workflows/ebren.yml` ezért naponta megszólítja. Az eredmény a GitHub Actions lapján látszik, ott kézzel is indítható. Ha a projekt mégis leállna, a Supabase vezérlőpultján lehet visszakapcsolni.
+
 ## Git
 
 Az `adatok/`, `kepek/` és `forras/` mappa szándékosan kimarad (lásd `.gitignore`), mert a kód később nyilvános lehet, a kampány viszont nem. **Ezekről a mappákról külön készíts másolatot.**

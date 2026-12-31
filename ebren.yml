@@ -1,0 +1,33 @@
+# Az ingyenes Supabase egy hét csend után leáll. Ez naponta párszor megszólítja az adatbázist.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: '23 4 * * *'      # minden nap 4:23 UTC
+  workflow_dispatch:          # kézzel is indítható az Actions lapon
+
+permissions:
+  actions: write              # csak az utolsó lépéshez kell
+
+jobs:
+  ebren:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Query the database
+        env:
+          CIM: https://evcjfzuobyuzgpdbxmet.supabase.co
+          KULCS: sb_publishable_gRfFJlWphBnuokp7ljYVFA_Pgerydqz   # nyilvános kulcs, a js/beallitas.js-ben is ez áll
+        run: |
+          for i in 1 2 3 4 5; do
+            valasz=$(curl --silent --show-error --fail --retry 3 --retry-delay 20 --max-time 60 -H "apikey: $KULCS" "$CIM/rest/v1/rpc/ebren")
+            echo "$i: $valasz"
+            [ "$valasz" = "true" ] || exit 1
+            sleep 5
+          done
+
+      # A GitHub 60 nap tétlenség után kikapcsolná az időzítést. Ez újraindítja a számlálót.
+      - name: Keep this schedule enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/ebren.yml/enable"
