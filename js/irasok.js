@@ -13,8 +13,8 @@ const lato = new IntersectionObserver(l => { for (const e of l) if (e.isIntersec
 
 export class Irasok {
   // helyek: [[hely, városId|null]]. A lap(l) kirak egy lapot a Krónikába, a jegyzetek a gombostűkhöz kell.
-  constructor({ profilok, szemelyek }, helyek, jegyzetek, valtozott) {
-    Object.assign(this, { profilok, szemelyek, helyek, jegyzetek, valtozott, lista: new Map(), elolFriss: true });
+  constructor({ profilok, szemelyek, arcok }, helyek, jegyzetek, valtozott) {
+    Object.assign(this, { profilok, szemelyek, arcok, helyek, jegyzetek, valtozott, lista: new Map(), elolFriss: true });
     this.en = profilok.get(api.id); this.feltolthet = this.en.dm || this.en.szerkeszto;   // más nevében is
   }
 
@@ -48,7 +48,7 @@ export class Irasok {
   #hol(i) {
     if (i.tu_id) { const tu = this.jegyzetek.tu(i.tu_id); return tu && { nev: tu.cim || 'Gombostű', tu }; }
     for (const [hely, varos] of this.helyek) { if (hely.id === i.hely_id) return { nev: hely.nev, hely, varos }; const n = i.npc_id && hely.npck.find(n => n.id === i.npc_id); if (n) return { nev: n.nev, hely, varos }; }
-    const n = i.npc_id && this.szemelyek.find(n => n.id === i.npc_id); return n ? { nev: n.nev } : null;
+    const n = i.npc_id && [...this.szemelyek, ...this.arcok].find(n => n.id === i.npc_id); return n ? { nev: n.nev } : null;
   }
 
   // ---------- Lista ----------
@@ -171,6 +171,6 @@ export class Irasok {
     s.append(uj('option', 'Sehová, csak a Krónikába', { value: '' }));
     csop('Gombostűk', abc(this.jegyzetek.valaszthatoTuk().map(j => ['tu_id', j.id, j.cim + (j.fajta === 'sajat' ? ' (saját)' : '')])));
     csop('Vidék', itt(null)); for (const v of new Set(this.helyek.map(([, v]) => v).filter(Boolean))) csop(this.helyek.find(([h]) => h.terkep === v)?.[0].nev ?? v, itt(v));
-    csop('Személyek', abc([...this.helyek.flatMap(([h]) => h.npck), ...this.szemelyek].map(n => ['npc_id', n.id, n.nev]))); return s;
+    csop('Személyek', abc([...this.helyek.flatMap(([h]) => h.npck), ...this.szemelyek, ...this.arcok].map(n => ['npc_id', n.id, n.nev]))); return s;
   }
 }

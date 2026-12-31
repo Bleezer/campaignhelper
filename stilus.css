@@ -200,3 +200,8 @@ body.varosban #balra,body.varosban #jobbra{display:none}
 .f.friss{color:#ffe08a;text-shadow:0 0 3px #10140f,0 1px 4px #10140f,0 0 14px #ffc93c,0 0 22px #ffc93c}
 #varos .f.friss span{box-shadow:0 0 0 2px #ffc93c,0 0 14px #ffc93c}
 .tu.friss{filter:drop-shadow(0 0 4px #ffc93c) drop-shadow(0 0 9px #ffc93c)}
+
+/* alteregók */
+.arcok{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:0 0 16px;border-bottom:1px solid var(--vonal)}.arcok .kis{margin-left:10px}.arcok form{flex:1 0 100%;padding-bottom:16px}
+.ful{min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;color:var(--halk);font:700 18px/1 var(--cim)}.ful:hover{color:var(--tinta)}.ful[aria-current]{color:var(--arany);border-color:var(--arany)}
+.arcsor{margin:-8px 0 12px;color:var(--halk)}.arctitok{width:max-content;max-width:100%;margin:0 0 14px;padding:6px 12px;border-radius:6px;background:#4a2027;font-weight:700}.arcvalto{margin:0 0 16px}

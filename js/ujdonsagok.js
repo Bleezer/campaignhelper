@@ -45,7 +45,7 @@ export class Ujdonsagok {
   szamol() {
     const l = []; if (!this.sor) return this.lista = l;
     const { lattam, kulon } = this.sor, helye = new Map(this.helyek.map(([h, v]) => [h.id, { hely: h, varos: v }])), npck = new Map();
-    for (const [h, v] of this.helyek) for (const n of h.npck) npck.set(n.id, { n, hely: h, varos: v }); for (const n of this.adatok.szemelyek) npck.set(n.id, { n });
+    for (const [h, v] of this.helyek) for (const n of h.npck) npck.set(n.id, { n, hely: h, varos: v }); for (const n of [...this.adatok.szemelyek, ...this.adatok.arcok]) npck.set(n.id, { n });
     const fel = (kulcs, ido, ki, e) => { if (ido && ido > lattam && ki && ki !== api.id && !(kulon[kulcs] >= ido)) l.push({ kulcs, ido, ki, ...e }); };
     const helyre = x => ({ hely: x?.hely, varos: x?.varos, hol: x?.hely?.nev });
 
@@ -58,7 +58,7 @@ export class Ujdonsagok {
       fel('jegyzet:' + j.id, j.modositva, j.modosito, { mi: tu ? (friss ? 'új gombostű' : 'módosított gombostű') : friss ? 'új jegyzet' : 'módosított jegyzet', cim: j.cim || kivonat(j.szoveg), ...helyre(x), ...(n && { npc: n.n.id, hol: n.n.nev }),
         ...(tu && { tu: j.id, varos: j.terkep_id === 'domain' ? null : j.terkep_id }), ugrik: () => tu ? this.ugras.tu(j) : n ? this.ugras.lap(n.n.id) : x && this.ugras.hely(x.hely, x.varos) });
     }
-    for (const { n, ...x } of npck.values()) fel('npc:' + n.id, n.modositva, n.modosito, { mi: n.hos ? 'átírt hős' : n.letrehozva > lattam ? 'új NPC' : 'módosított NPC', cim: n.nev, npc: n.id, ...helyre(x), ugrik: () => this.ugras.lap(n.id) });
+    for (const { n, ...x } of npck.values()) fel('npc:' + n.id, n.modositva, n.modosito, { mi: n.hos ? (n.letrehozva > lattam ? 'új alteregó' : 'átírt hős') : n.letrehozva > lattam ? 'új NPC' : 'módosított NPC', cim: n.nev, npc: n.id, ...helyre(x), ugrik: () => this.ugras.lap(n.id) });
     for (const [h, v] of this.helyek) fel('hely:' + h.id, h.modositva, h.modosito, { mi: 'átírt helyszín', cim: h.nev, hely: h, varos: v, ugrik: () => this.ugras.hely(h, v) });
     for (const c of this.adatok.cikkek) fel('cikk:' + c.id, c.modositva, c.modosito, { mi: 'átírt lap a Krónikában', cim: c.cim, ugrik: () => this.ugras.lap(c.id) });
     this.lista = l.sort((a, b) => b.ido.localeCompare(a.ido)); this.#gomb(); return l;

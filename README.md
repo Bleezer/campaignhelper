@@ -30,7 +30,7 @@ A piros jegyzetek a böngészőben, AES-GCM titkosítással készülnek el, az a
 
 ## Hősök és bástyák
 
-A hősök is NPC-sorok, de a `hos` mező egy játékoshoz köti őket: csak ő szerkesztheti a sajátját, a DM sem, és törölni nem lehet. A bástyák a `bastya` jelölésű helyek. Mindkettő alá vehető fel NPC a Krónikában, a **+ NPC** gombbal: a menüben alattuk jelenik meg.
+A hősök is NPC-sorok, de a `hos` mező egy játékoshoz köti őket: csak ő szerkesztheti a sajátját, a DM sem, és törölni nem lehet. Egy hősnek több alteregója lehet: ezek ugyanahhoz a játékoshoz tartozó NPC-sorok, fülként látszanak a hős lapján, és mindig pontosan egy `aktiv` közülük. A bástyák a `bastya` jelölésű helyek. Mindkettő alá vehető fel NPC a Krónikában, a **+ NPC** gombbal: a menüben alattuk jelenik meg.
 
 ## Újdonságok
 

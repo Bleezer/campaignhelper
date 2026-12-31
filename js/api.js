@@ -61,6 +61,8 @@ export const api = {
   // Csak a hiányzó sorokat veszi fel, a meglévőket nem bántja (a feltöltő oldalhoz)
   async potol(tabla, sorok) { await keres(`/rest/v1/${tabla}?on_conflict=id`, { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(sorok) }); },
 
+  // Az adatbázisban lévő függvény hívása
+  async hivd(fuggveny, adat) { await keres(`/rest/v1/rpc/${fuggveny}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(adat) }); },
   // Végleges törlés. Igazat ad, ha tényleg törlődött.
   async torol(tabla, id) { return (await (await keres(`/rest/v1/${tabla}?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: VISSZA })).json()).length > 0; },
 
