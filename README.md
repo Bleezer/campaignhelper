@@ -28,6 +28,10 @@ Az adatbázis felépítése és a jogosultságok az `adatbazis/` mappában vanna
 
 A piros jegyzetek a böngészőben, AES-GCM titkosítással készülnek el, az adatbázisba csak a titkosított szöveg kerül. A kulcsot a DM belépési jelszava nyitja, külön jelszó nincs. **Ha a DM elfelejti a jelszavát, vagy más állítja vissza neki, a korábbi piros jegyzetek nem olvashatók többé.** A jelszót ezért az oldalon, a ☰ menüben érdemes cserélni. Törléskor semmi nem vész el végleg, a korábbi változatok a `naplo` táblában maradnak.
 
+## Hősök és bástyák
+
+A hősök is NPC-sorok, de a `hos` mező egy játékoshoz köti őket: csak ő szerkesztheti a sajátját, a DM sem, és törölni nem lehet. A bástyák a `bastya` jelölésű helyek. Mindkettő alá vehető fel NPC a Krónikában, a **+ NPC** gombbal: a menüben alattuk jelenik meg.
+
 ## NPC-k
 
 Bárki vehet fel újat a hely kártyájának alján, a **+ NPC** gombbal. A játékos a saját maga által felvettet szerkesztheti és törölheti, a DM mindet. Az **NPC szerkesztése** alatt a név, a leírás, a képek és a hely is átírható, ott lehet törölni is. A törölt NPC a hely kártyáján visszaállítható.

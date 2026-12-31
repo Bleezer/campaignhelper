@@ -6,10 +6,10 @@ const helyes = r => ({ ...r, terkep: r.altterkep, npck: [] });
 export async function betolt() {
   const [profilok, terkepek, helySorok, npcSorok, cikkek] = await Promise.all([api.olvas('profil'), api.olvas('terkep'), api.olvas('hely', 'order=sor'), api.olvas('npc', 'order=sor'), api.olvas('cikk', 'order=sor')]);
   const helyek = new Map(helySorok.map(r => [r.id, helyes(r)])), npck = new Map(npcSorok.map(r => [r.id, { ...r }]));
-  const szemelyek = [], toroltNpck = [];   // szemelyek: akik nincsenek helyhez kötve
+  const szemelyek = [], toroltNpck = [], hosok = [];   // szemelyek: akik nincsenek helyhez kötve
   // Minden NPC-t a helyére tesz. Új, áthelyezett vagy törölt NPC után újra le kell futnia.
   const besorol = () => {
-    for (const h of helyek.values()) h.npck.length = 0; szemelyek.length = toroltNpck.length = 0;
+    for (const h of helyek.values()) h.npck.length = 0; szemelyek.length = toroltNpck.length = 0; hosok.splice(0, hosok.length, ...[...npck.values()].filter(n => n.hos));
     for (const n of [...npck.values()].sort((a, b) => a.sor - b.sor)) (n.torolve ? toroltNpck : helyek.get(n.hely_id)?.npck ?? szemelyek).push(n);
   };
   besorol();
@@ -18,7 +18,7 @@ export async function betolt() {
   const mind = { hely: helyek, npc: npck, cikk: new Map(cikkek.map(c => [c.id, c])) };
   let utolso = [...helySorok, ...npcSorok, ...cikkek].reduce((m, r) => r.modositva > m ? r.modositva : m, '1970-01-01T00:00:00Z');
   return {
-    profilok: new Map(profilok.map(p => [p.id, p])), ures: !domain, utak: domain?.utak ?? [], helyek: ezen('domain'), varosok, cikkek, szemelyek, toroltNpck, besorol,
+    profilok: new Map(profilok.map(p => [p.id, p])), ures: !domain, utak: domain?.utak ?? [], helyek: ezen('domain'), varosok, cikkek, szemelyek, toroltNpck, hosok, besorol,
     ujNpc(r) { npck.set(r.id, r); besorol(); },
     kovetkezoSor: () => Math.max(0, ...[...npck.values()].map(n => n.sor)) + 1,
     // Átveszi, amit a DM közben módosított. Igazat ad, ha volt változás.

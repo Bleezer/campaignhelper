@@ -61,9 +61,13 @@ export const api = {
   // Csak a hiányzó sorokat veszi fel, a meglévőket nem bántja (a feltöltő oldalhoz)
   async potol(tabla, sorok) { await keres(`/rest/v1/${tabla}?on_conflict=id`, { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(sorok) }); },
 
+  // Végleges törlés. Igazat ad, ha tényleg törlődött.
+  async torol(tabla, id) { return (await (await keres(`/rest/v1/${tabla}?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: VISSZA })).json()).length > 0; },
+
   // Fájlok a privát tárolóból
   async fajl(ut) { return (await keres(`/storage/v1/object/authenticated/${TAROLO}/${fajlUt(ut)}`)).blob(); },
   async feltolt(ut, blob, felulir = true) { await keres(`/storage/v1/object/${TAROLO}/${fajlUt(ut)}`, { method: 'POST', headers: { 'Content-Type': blob.type, ...(felulir && { 'x-upsert': 'true' }) }, body: blob }); },
+  async torolFajl(utak) { if (utak.length) await keres(`/storage/v1/object/${TAROLO}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: utak }) }); },
 };
 
 // Egy <img> nem tud belépőjegyet küldeni, ezért a képet letöltjük, és helyi címet adunk neki.

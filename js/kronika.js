@@ -1,7 +1,7 @@
-// Krónika: a csapat írásai, a világ leírásai, a személyek, a céhek, az újság és a hírnév egy helyen.
+// Krónika: a hősök, a csapat írásai, a bástyák, a világ leírásai, a személyek, a céhek, az újság és a hírnév egy helyen.
 import { $, uj } from './elem.js';
 import { bekezdesek, galeria, nagyithato } from './szoveg.js';
-import { irhato, szerkesztoGomb } from './szerkeszto.js';
+import { irhato, szerkesztoGomb, ujNpcGomb } from './szerkeszto.js';
 
 export class Kronika {
   // ugras(hely, varosId): a térképre visz
@@ -22,9 +22,11 @@ export class Kronika {
 
   // A lapok a helyekből, az NPC-kből és a cikkekből állnak össze. A tabla és a sor mondja meg, mit szerkeszt a DM.
   #osszeallit() {
-    const npc = (n, h, v) => ({ id: n.id, csoport: 'Személyek', cim: n.nev, kep: n.kep, kepek: n.kepek, szoveg: n.leiras, hely: h, varos: v, tabla_: 'npc', sor_: n, cel: { npc_id: n.id } });
+    // Aki hőshöz vagy bástyához tartozik, az a menüben alatta áll (szulo), nem a Személyek között
+    const elo = new Set([...this.mind.flatMap(([h]) => h.npck), ...this.szemelyek].map(n => n.id)), szulo = (n, h) => n.hos ? null : elo.has(n.gazda_id) ? n.gazda_id : h?.bastya ? 'bastya-' + h.id : null;
+    const npc = (n, h, v) => ({ id: n.id, csoport: n.hos ? 'Hősök' : 'Személyek', szulo: szulo(n, h), ujCel: n.hos && { gazda_id: n.id }, cim: n.nev, kep: n.kep, kepek: n.kepek, szoveg: n.leiras, hely: h, varos: v, tabla_: 'npc', sor_: n, cel: { npc_id: n.id } });
     this.lapok = this.cikkek.map(c => ({ ...c, tabla_: c.tabla || c.nagy ? null : 'cikk', sor_: c }));
-    for (const [h, v] of this.mind) if (h.ceh) this.lapok.push({ id: 'ceh-' + h.id, csoport: 'Céhek', cim: h.nev, kep: h.kep, kepek: h.kepek, szoveg: h.leiras, npck: h.npck, hely: h, varos: v, tabla_: 'hely', sor_: h, cel: { hely_id: h.id } });
+    for (const [h, v] of this.mind) if (h.ceh || h.bastya) this.lapok.push({ id: (h.bastya ? 'bastya-' : 'ceh-') + h.id, csoport: h.bastya ? 'Bástyák' : 'Céhek', ujCel: h.bastya && { hely_id: h.id }, cim: h.nev, kep: h.kep, kepek: h.kepek, szoveg: h.leiras, npck: h.npck, hely: h, varos: v, tabla_: 'hely', sor_: h, cel: { hely_id: h.id } });
     for (const [h, v] of this.mind) for (const n of h.npck) this.lapok.push(npc(n, h, v));
     for (const n of this.szemelyek) this.lapok.push(npc(n));
   }
@@ -36,12 +38,13 @@ export class Kronika {
 
   #menu() {
     const m = $('kronika-menu'), csop = {}, gomb = (l, nev = l.cim) => { const b = uj('button', nev, { onclick: () => this.#lap(l) }); if (l.id === this.most?.id) b.setAttribute('aria-current', 'true'); return b; };
-    m.replaceChildren(uj('h3', 'Írások és képek'), ...this.irasok.menu().map(l => gomb(l, l.felirat)));
-    for (const l of this.lapok) (csop[l.csoport] ??= []).push(l);
-    for (const nev of ['Vidék', 'Személyek', 'Céhek', 'Álarc Nélkül', 'Csapat', ...Object.keys(csop)]) {
-      if (!csop[nev]) continue; if (nev !== 'Álarc Nélkül') csop[nev].sort((a, b) => a.cim.localeCompare(b.cim, 'hu'));   // az újság a megjelenés sorrendjében marad
+    const abc = l => l.sort((a, b) => a.cim.localeCompare(b.cim, 'hu')); m.replaceChildren();
+    for (const l of this.lapok) if (!l.szulo) (csop[l.csoport] ??= []).push(l);
+    for (const nev of ['Hősök', 'Írások és képek', 'Bástyák', 'Vidék', 'Személyek', 'Céhek', 'Álarc Nélkül', 'Csapat', ...Object.keys(csop)]) {
+      if (nev === 'Írások és képek') { m.append(uj('h3', nev), ...this.irasok.menu().map(l => gomb(l, l.felirat))); continue; }
+      if (!csop[nev]) continue; if (nev !== 'Álarc Nélkül') abc(csop[nev]);   // az újság a megjelenés sorrendjében marad
       m.append(uj('h3', nev));
-      m.append(...csop[nev].map(l => gomb(l)));
+      for (const l of csop[nev]) m.append(gomb(l), ...abc(this.lapok.filter(x => x.szulo === l.id)).map(x => { const b = gomb(x); b.classList.add('al'); return b; }));
       delete csop[nev];
     }
   }
@@ -49,11 +52,14 @@ export class Kronika {
   #lap(l) {
     if (!l || !this.#szabad()) return; this.most = l; this.#menu(); $('kronika').classList.add('olvas');
     const c = $('kronika-lap'); c.scrollTop = 0; if (l.rajzol) { c.replaceChildren(); return l.rajzol(c); } c.replaceChildren(uj('h2', l.cim));
-    const doboz = uj('div', '', { className: 'cikk' + (l.nagy ? ' ujsag' : l.csoport === 'Személyek' || l.csoport === 'Céhek' ? ' alak' : '') });
+    const doboz = uj('div', '', { className: 'cikk' + (l.nagy ? ' ujsag' : ['Hősök', 'Személyek', 'Céhek', 'Bástyák'].includes(l.csoport) ? ' alak' : '') });
     if (l.kep) { const k = uj('div'); k.append(nagyithato(l.kep, l.cim), galeria(l)); doboz.append(k); }
     const sz = uj('div', '', { className: 'szoveg' }); sz.append(...bekezdesek(l.szoveg));
     if (!l.szoveg && !l.nagy && !l.tabla) sz.append(uj('p', 'Még nincs leírás.', { className: 'ures' }));
-    if (l.npck?.length) { sz.append(uj('h4', 'Személyek')); for (const n of l.npck) sz.append(uj('button', n.nev, { className: 'mellek', onclick: () => this.#lap(this.lapok.find(x => x.id === n.id)) })); }
+    const nevsor = (cim, lista) => { if (!lista.length) return; sz.append(uj('h4', cim)); for (const n of lista) sz.append(uj('button', n.nev, { className: 'mellek', onclick: () => this.#lap(this.lapok.find(x => x.id === n.id)) })); };
+    if (l.npck) { nevsor('Hősök', l.npck.filter(n => n.hos)); nevsor('Személyek', l.npck.filter(n => !n.hos)); }
+    if (l.csoport === 'Hősök') nevsor('Hozzá tartoznak', this.lapok.filter(x => x.szulo === l.id).map(x => x.sor_));
+    if (l.ujCel) sz.append(ujNpcGomb(l.ujCel, () => this.valtozott()));
     if (l.tabla) sz.append(this.#tabla(l.tabla));
     if (l.tabla_ && irhato(l.sor_, this.dm)) sz.append(szerkesztoGomb(l.tabla_, l.sor_, () => this.valtozott(), this.dm));
     if (l.cel) sz.append(this.irasok.doboz(l.cel), this.jegyzetek.doboz(l.cel));

@@ -23,7 +23,7 @@ $('f').onsubmit = async e => {
     const helyek = [...h.helyek.map((x, i) => hely(x, i, 'domain')), ...varosok.flatMap(([id, v]) => v.helyek.map((x, i) => hely(x, i, id)))]; await api.potol('hely', helyek); ir(`Helyek: ${helyek.length}`);
     const npck = [...mind.flatMap(x => (x.npck || []).map(n => [n, x.id])), ...k.szemelyek.map(n => [n, null])].map(([n, hid], i) => npc(n, i, hid)); await api.potol('npc', npck); ir(`NPC-k: ${npck.length}`);
     const cikkek = k.cikkek.map((c, i) => ({ id: c.id, csoport: c.csoport, sor: i, cim: c.cim, kep: c.kep ?? null, nagy: !!c.nagy, szoveg: c.szoveg ?? '', tabla: c.tabla ?? null })); await api.potol('cikk', cikkek); ir(`Krónika: ${cikkek.length}`);
-    const kepek = [...new Set(['adatok/elemek.json', 'kepek/felszin.jpg', 'kepek/magassag.png', 'kepek/elemek.png', ...[...varosok.map(([, v]) => v), ...helyek, ...npck, ...cikkek].map(x => x.kep).filter(Boolean)])];
+    const kepek = [...new Set(['adatok/elemek.json', 'kepek/felszin.jpg', 'kepek/magassag.png', 'kepek/elemek.png', ...[...varosok.map(([, v]) => v), ...helyek, ...npck, ...cikkek, ...(k.hosok || [])].map(x => x.kep).filter(Boolean)])];
     const TIPUS = { json: 'application/json', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
     for (const [i, ut] of kepek.entries()) { await api.feltolt(ut, new Blob([await (await helyi(ut)).arrayBuffer()], { type: TIPUS[ut.split('.').pop()] })); ir(`${i + 1}/${kepek.length} ${ut}`); }
     ir('\nMinden fent van. Most már megnyithatod a térképet.');

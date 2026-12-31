@@ -1,5 +1,5 @@
 // Leírás és képek szerkesztése, új NPC felvétele. A DM mindent átírhat, a játékosok a "jatekos" jelölésű helyeket
-// és a saját maguk által felvett NPC-ket.
+// és a saját maguk által felvett NPC-ket. A hősöket csak a saját játékosuk, a DM sem.
 // A szabályt az adatbázis is betartatja, a régi szöveg pedig a naplo táblában marad.
 import { api } from './api.js';
 import { uj } from './elem.js';
@@ -17,18 +17,18 @@ function helyValaszto(most) {
 }
 
 // Szerkesztheti-e a belépett felhasználó ezt a sort?
-export const irhato = (sor, dm) => dm || !!sor.jatekos || (!!sor.felvette && sor.felvette === api.id);
+export const irhato = (sor, dm) => sor.hos ? sor.hos === api.id : dm || !!sor.jatekos || (!!sor.felvette && sor.felvette === api.id);
 
-// Gomb, ami új NPC-t vesz fel az adott helyre
-export const ujNpcGomb = (hely_id, valtozott) => szerkesztoGomb('npc', { hely_id, nev: '', leiras: '', kepek: [], felvette: api.id }, valtozott, false);
+// Gomb, ami új NPC-t vesz fel egy helyre vagy egy hős mellé. cel: { hely_id } vagy { gazda_id }
+export const ujNpcGomb = (cel, valtozott) => szerkesztoGomb('npc', { ...cel, nev: '', leiras: '', kepek: [], felvette: api.id }, valtozott, false);
 
 // tabla: 'hely' | 'npc' | 'cikk'. A sor maga az adat, mentés után helyben frissül.
 export function szerkesztoGomb(tabla, sor, valtozott, dm) {
   const mezo = tabla === 'cikk' ? 'szoveg' : 'leiras', kepes = tabla !== 'cikk', npc = tabla === 'npc' && irhato(sor, dm), friss = !sor.id;
-  const b = uj('button', friss ? '+ NPC' : npc ? 'NPC szerkesztése' : kepes ? 'Leírás és képek szerkesztése' : 'Szöveg szerkesztése', { className: friss ? 'mellek' : 'kis', type: 'button' });
+  const b = uj('button', friss ? '+ NPC' : sor.hos ? 'A karakterem szerkesztése' : npc ? 'NPC szerkesztése' : kepes ? 'Leírás és képek szerkesztése' : 'Szöveg szerkesztése', { className: friss ? 'mellek' : 'kis', type: 'button' });
   b.onclick = () => {
     const f = uj('form', '', { className: 'urlap' }), l = uj('label', 'Leírás („# ” a sor elején alcímet jelent)'), sz = uj('textarea', '', { rows: 10, value: sor[mezo] || '' }), hiba = uj('p', '', { className: 'hiba', hidden: true }), ment = uj('button', 'Mentés', { className: 'fo' }); hiba.setAttribute('role', 'alert');
-    let all, csapat, nev, hova;
+    let all, csapat, nev, hova, gazda;
     if (npc) { const a = uj('label', 'Név'); nev = uj('input', '', { required: true, maxLength: 120, value: sor.nev, autocomplete: 'off' }); a.append(nev); f.append(a); }
     l.append(sz); f.append(l);
     const kepek = kepes && kepMezo([sor.kep, ...(sor.kepek || [])].filter(Boolean)); if (kepek) f.append(kepek.elem);
@@ -37,8 +37,11 @@ export function szerkesztoGomb(tabla, sor, valtozott, dm) {
       const cs = uj('label', '', { className: 'radio' }); csapat = uj('input', '', { type: 'checkbox', checked: sor.jatekos }); cs.append(csapat, uj('span', 'A játékosok is szerkeszthetik')); f.append(cs);
     }
     if (npc) { const a = uj('label', 'Hol található?'); hova = helyValaszto(sor.hely_id); a.append(hova); f.append(a); }
+    if (npc && !sor.hos) {
+      const a = uj('label', 'Melyik hőshöz tartozik?'); gazda = uj('select'); gazda.append(uj('option', 'Egyikhez sem', { value: '' }), ...kornyezet.adatok.hosok.map(h => uj('option', h.nev, { value: h.id, selected: h.id === sor.gazda_id }))); a.append(gazda); f.append(a);
+    }
     f.append(hiba, ment);
-    if (npc && !friss) { const t = uj('button', 'NPC törlése', { type: 'button', className: 'mellek', onclick: async () => {
+    if (npc && !friss && !sor.hos) { const t = uj('button', 'NPC törlése', { type: 'button', className: 'mellek', onclick: async () => {
       if (!t.dataset.biztos) { t.dataset.biztos = 1; t.textContent = 'Biztosan törlöd?'; return; } t.disabled = true;
       try { const r = await api.modosit('npc', sor, { torolve: new Date().toISOString() }); if (!r) throw Error('Közben más módosította. Zárd be, és próbáld újra.'); Object.assign(sor, r); kornyezet.adatok.besorol(); f.remove(); valtozott(); } catch (x) { hiba.textContent = x.message; hiba.hidden = false; t.disabled = false; }
     } }); f.append(t); }
@@ -47,7 +50,7 @@ export function szerkesztoGomb(tabla, sor, valtozott, dm) {
       e.preventDefault(); hiba.hidden = true; const szol = s => { hiba.textContent = s; hiba.hidden = false; };
       if (kepek?.fut) return szol('Várd meg, amíg a képek feltöltődnek.'); ment.disabled = true;
       try {
-        const k = kepek && kepek.ertek(), adat = { [mezo]: sz.value, ...(npc && { nev: nev.value.trim(), hely_id: hova.value || null }), ...(k && { kep: k[0] ?? null, kepek: k.slice(1) }), ...(all && { allapot: all.value }), ...(csapat && { jatekos: csapat.checked }) };
+        const k = kepek && kepek.ertek(), adat = { [mezo]: sz.value, ...(npc && { nev: nev.value.trim(), hely_id: hova.value || null }), ...(gazda && { gazda_id: gazda.value || null }), ...(k && { kep: k[0] ?? null, kepek: k.slice(1) }), ...(all && { allapot: all.value }), ...(csapat && { jatekos: csapat.checked }) };
         if (npc && !adat.nev) { nev.focus(); return; }
         if (friss) { kornyezet.adatok.ujNpc(await api.uj('npc', { id: crypto.randomUUID(), sor: kornyezet.adatok.kovetkezoSor(), ...adat })); f.remove(); return valtozott(); }
         const r = await api.modosit(tabla, sor, adat);

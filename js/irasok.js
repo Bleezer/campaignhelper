@@ -87,7 +87,19 @@ export class Irasok {
   }
   #toroltek(c) {
     c.append(uj('h2', 'Törölt írások'));
-    for (const i of [...this.lista.values()].filter(i => i.torolve)) { const d = uj('div', '', { className: 'gombok' }); d.append(uj('b', i.cim), gomb('Visszaállítás', async e => { e.target.disabled = true; try { await this.#modosit(i, { torolve: null }); this.valtozott(); } catch (x) { e.target.textContent = x.message; } })); c.append(d); }
+    for (const i of [...this.lista.values()].filter(i => i.torolve)) {
+      const d = uj('div', '', { className: 'jegyzet toroltiras' }), g = uj('div', '', { className: 'gombok' }), hiba = uj('p', '', { className: 'hiba', hidden: true });
+      const probal = async (b, f) => { b.disabled = true; hiba.hidden = true; try { await f(); this.valtozott(); } catch (x) { hiba.textContent = x.message; hiba.hidden = false; b.disabled = false; } };
+      const vegleg = gomb('Végleges törlés', () => { if (!vegleg.dataset.biztos) { vegleg.dataset.biztos = 1; vegleg.textContent = 'Végleg törlöd? Nem vonható vissza.'; return; } probal(vegleg, () => this.#vegleg(i)); });
+      g.append(gomb('Visszaállítás', e => probal(e.target, () => this.#modosit(i, { torolve: null }))), vegleg);
+      d.append(uj('b', i.cim), uj('p', `${this.#nev(i.szerzo)} · ${nap(i.datum)}`, { className: 'meta' }), g, hiba); c.append(d);
+    }
+  }
+  // Az írás, a korábbi változatai és a képei is eltűnnek. Előbb a képek mennek, mert a jogot rájuk az írás adja.
+  async #vegleg(i) {
+    const regi = await api.olvas('naplo', `tabla=eq.iras&sor_id=eq.${i.id}`), kepek = new Set([i, ...regi.map(n => n.regi)].flatMap(r => r.kepek || []).filter(k => k.startsWith('irasok/')));
+    for (const x of this.lista.values()) if (x.id !== i.id) for (const k of x.kepek) kepek.delete(k);
+    await api.torolFajl([...kepek]); if (!await api.torol('iras', i.id)) throw Error('Nem sikerült törölni. Lehet, hogy közben visszaállították.'); this.lista.delete(i.id);
   }
 
   lapja(id) { return { id: 'iras-' + id, rajzol: c => this.#olvaso(c, id) }; }
